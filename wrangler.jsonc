@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "indr-dev",
+  "workers_dev": true,
   "account_id": "1a50d0db8fb14126ba5e3e75016d5902",
   "compatibility_date": "2026-12-04",
   "routes": [{ "pattern": "indr.dev", "custom_domain": true }],
