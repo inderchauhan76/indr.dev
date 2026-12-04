@@ -2953,7 +2953,7 @@ input:focus-visible {
 .beta {
   --accent: #b8ed91;
 }
-.error-beta .beta > .beta-bubble {
+.error-beta .beta:not(.beta-hero) > .beta-bubble {
   display: block;
 }
 .prose > table {
