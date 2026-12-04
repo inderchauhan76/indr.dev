@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import ArchitectureDiagram from '../components/ArchitectureDiagram';
+import InteractiveSimulation from '../components/InteractiveSimulation';
+import BenchmarkChart from '../components/BenchmarkChart';
+---
+
+<Base
+  title="The Tech Lab — Always in Beta"
+  description="Explore interactive AI architecture, latency simulations, and transparent benchmark visualisations."
+>
+  <div class="page-heading">
+    <p class="eyebrow">THE TECH LAB / IDEAS UNDER CONSTRUCTION</p>
+    <h1>
+      Break things.
+      <br />
+      Learn something<span class="accent">.</span>
+    </h1>
+    <p>
+      Experiments, small models of big systems, and the occasional failure that
+      teaches more than a success. Everything here runs in your browser.
+    </p>
+  </div>
+  <div class="lab-page">
+    <section class="lab-experiment" id="architecture" data-pagefind-body>
+      <div class="experiment-heading">
+        <div>
+          <span class="eyebrow">LAB_001 / AI ENGINEERING</span>
+          <h2>Anatomy of an AI system</h2>
+          <p>
+            Toggle architectural layers and trace a question through the system.
+            Try the default question, an unrelated question, or a synthetic
+            account identifier such as 12345678.
+          </p>
+        </div>
+        <span class="lab-status">
+          <i></i> Experimental
+        </span>
+      </div>
+      <ArchitectureDiagram client:visible />
+    </section>
+    <section class="lab-experiment" id="simulation">
+      <div class="experiment-heading">
+        <div>
+          <span class="eyebrow">LAB_002 / PERFORMANCE</span>
+          <h2>The latency trade-off</h2>
+          <p>
+            Change the assumptions behind a simple model. This is a calculator
+            for understanding a relationship, not a prediction of a particular
+            model’s performance.
+          </p>
+        </div>
+        <span class="lab-status stable">
+          <i></i> Stable / simulation
+        </span>
+      </div>
+      <InteractiveSimulation client:visible />
+    </section>
+    <section class="lab-experiment" id="benchmarks">
+      <div class="experiment-heading">
+        <div>
+          <span class="eyebrow">LAB_003 / BENCHMARKS</span>
+          <h2>Numbers need context</h2>
+          <p>
+            A reusable benchmark component with sortable results. These sample
+            values are synthetic. Real measurements belong alongside their
+            methodology, dataset and hardware.
+          </p>
+        </div>
+        <span class="lab-status wip">
+          <i></i> Work in progress
+        </span>
+      </div>
+      <BenchmarkChart client:visible />
+      <aside class="technical-callout">
+        <span class="mono">FAILED SUCCESSFULLY</span>
+        <strong>What happens when a demo has no evidence?</strong>
+        <p>
+          It stays a demo. The component supports real measurements, but this
+          site won’t pretend an invented number came from a test.
+        </p>
+      </aside>
+    </section>
+  </div>
+</Base>

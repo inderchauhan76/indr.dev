@@ -1,65 +1,99 @@
-# indr.dev
+# Always in Beta · indr.dev
 
-A static technical blog built with Astro, ready for Cloudflare Workers. No database or server rendering required.
+An independent technical publication built with Astro 7, TypeScript, Tailwind 4, MDX, React islands, custom SVG motion, Mermaid, KaTeX, Shiki and Pagefind. Static output deploys to Cloudflare Workers. No database, authentication or AI API is required.
 
-## Local development
+## Local workflow
 
-Use Node.js 24 LTS (or a version supported by Astro 7).
+Use Node 24 (pinned in `.node-version`).
 
 ```sh
 npm ci
-npm run dev
+npm run check
+npm run build
+npm run preview
 ```
 
-## Publish an article
+`npm run dev` provides live source editing. Search uses the production Pagefind index, so use build + preview to test search. Social images are rendered at build time. The fonts are self-hosted through Fontsource.
 
-1. Copy `src/content/articles/your-first-article.md` to a new `.md` file. Its filename becomes the URL: `docker-networking.md` becomes `/articles/docker-networking/`.
-2. Set the title, description, date, and tags. Write your article in Markdown.
-3. Set `draft: false`. Drafts and articles dated in the future are excluded from the build, RSS, and sitemap.
-4. Commit and push to GitHub. With Workers Builds connected, Cloudflare rebuilds automatically.
+## Publishing
 
-Date-based articles require a new build after their publication date; there is no automatic scheduled publishing. Drafts are excluded from the built site, but are still readable by anyone with access to the source repository. Use a private GitHub repository if drafts should be private.
+Add `.md` or `.mdx` files under `src/content/articles/`. The relative filename becomes the short article slug. Copy the existing draft template as a starting point.
 
-Code fences support syntax highlighting. Markdown headings receive linkable IDs. Articles with multiple second-level headings show a table of contents. Search and topic filters appear after the first article is published. RSS is available at `/rss.xml`.
-
-## Connect GitHub and Cloudflare
-
-Push this folder's contents into your new repository. Do not commit `node_modules`, `dist`, `.astro`, `.wrangler`, or credentials.
-
-In Cloudflare, create a Worker by importing the Git repository using Workers Builds:
-
-- Project root: repository root (if this folder's contents are at the root)
-- Build command: `npm run build`
-- Deploy command: `npx wrangler deploy`
-- Worker name: `indr-dev` (must match `wrangler.jsonc`)
-- Node.js version: 24
-
-First verify the generated `workers.dev` address. Then in the Worker's Settings → Domains & Routes, add `indr.dev` as a Custom Domain. Cloudflare handles DNS and HTTPS for the domain in your account. Check for existing DNS records before connecting; don't replace unrelated email records. Optionally add `www.indr.dev` and configure a Cloudflare redirect rule from `www` to `https://indr.dev`.
-
-For manual deployment from this machine instead:
-
-```sh
-npx wrangler login
-npm run deploy
+```yaml
+---
+title: A clear article title
+description: A concise SEO description
+summary: A short executive summary
+date: 2026-12-04
+category: AI Engineering
+tags: [Architecture, RAG]
+draft: true
+demo: false
+featured: false
+---
 ```
 
-`wrangler.jsonc` targets your verified Cloudflare account and attaches `indr.dev` as the custom domain. If reusing this project elsewhere, update the account ID, domain route, and site metadata first.
+Set `draft: false` and push to `main` to publish. Future-dated articles stay excluded until a build runs after their date; scheduled publishing is not configured. Drafts are not served, indexed, or included in RSS. This repository is public, so draft source remains publicly readable on GitHub.
 
-## Personalise
+The three starter articles are explicitly labelled editorial demos. They are noindexed and excluded from RSS. Set them to `draft: true` or replace them when your original writing is ready. Don't change `demo` to false until the content is yours to publish as an original article.
 
-- Homepage: `src/pages/index.astro`
-- About page: `src/pages/about.astro`
-- Colours and typography: `src/styles/global.css`
-- Site metadata and navigation: `src/layouts/Base.astro`
-- Domain and sitemap: `astro.config.mjs`
+The homepage automatically lists the latest published articles. Featured links follow the `featured` field. Category filters support all six focus areas; empty categories have a clear message.
 
-The initial public site has an honest empty notebook, with a draft template in the source. The short About text is starter copy for you to personalise. Google Fonts provides DM Sans and IBM Plex Mono; system font fallbacks work if it is unavailable.
+## Article components
+
+Import components using the relative paths shown in the sample MDX files:
+
+| Component | Purpose |
+| --- | --- |
+| `ArchitectureDiagram.tsx` | Toggle guardrails, retrieval and cache; trace a deterministic local request. Use `client:visible`. |
+| `AnimatedFlow.astro` | Labelled request stages with light SVG/CSS motion. |
+| `ComparisonTable.astro` | Accessible, horizontally scrollable comparison tables. |
+| `BenchmarkChart.tsx` | Sortable chart accepting labelled values and units. Use `client:visible`; synthetic data is labelled by default. |
+| `CodeComparison.astro` | Side-by-side Shiki code blocks. |
+| `TechnicalCallout.astro` | Labelled technical notes and boundaries. |
+| `RobotComment.astro` | Optional author-placed Beta commentary. |
+| `KeyTakeaways.astro` | A concise article takeaway section. |
+| `InteractiveSimulation.tsx` | An explicitly illustrative latency model. Use `client:visible`. |
+| `ReferenceList.astro` | Numbered source links with stable citation anchors. |
+
+Fenced `mermaid` blocks render lazily on the client with strict security settings. If rendering fails or JavaScript is disabled, the diagram source remains readable. Math uses `$...$` and `$$...$$`, rendered to static HTML by KaTeX. Tables can be wrapped in `ComparisonTable` for wide technical content.
+
+## Beta and accessibility
+
+The mascot's original SVG separates eyes, head, antenna, arms, and body. `src/scripts/beta.ts` manages state priorities and timed transitions. States: welcome, idle, reading, confused, sleeping, celebration, search, error and theme. Return visits receive a different greeting.
+
+Motion preference is persistent (`beta-motion`). Reduced motion overrides animation, including eye tracking. Mascot commentary is only placed deliberately by the author. Local storage is used solely for appearance, motion and return-visitor preferences; there is no analytics or tracking backend.
+
+Soft grey day mode is the default. Dark mode is optional and an explicit choice is stored in `aib-theme`. This new key avoids carrying over the old design's theme setting. LinkedIn profile and contact links are intentionally omitted until supplied; per-article LinkedIn share links are available.
+
+## SEO and feeds
+
+Canonical URLs, Article JSON-LD, per-article Open Graph PNGs (1200 × 630), RSS at `/rss.xml`, and a sitemap are generated. Demo articles remain available in the on-site search for previewing the publishing experience.
+
+Social images use a consistent dark brand template and original Beta artwork. Their generation happens during the build, never at request time.
+
+## Deployment
+
+GitHub repository: https://github.com/inderchauhan76/indr.dev
+
+Cloudflare Workers Builds watches `main`:
+
+- Build: `npm run build`
+- Deploy: `npx wrangler deploy`
+- Root: `/`
+- Node: 24
+
+`wrangler.jsonc` retains the verified Cloudflare account, `indr.dev` custom domain and `workers.dev` fallback. Cloudflare Pages can also serve `dist/` with the same build command. Other static hosts need their normal 404 configuration; GitHub Pages project subpaths additionally require Astro's `base` setting and consistent URL prefixes.
+
+For manual deployment, run `npm run deploy` with your existing Cloudflare login. Do not commit credentials, `node_modules`, build outputs or runtime state.
 
 ## Verification
 
 ```sh
+npm run check
 npm run build
+node scripts/verify-build.mjs
 npx wrangler deploy --dry-run
 ```
 
-See Cloudflare's current guide: https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/
+The interactive lab is educational: it does not run a real LLM, connect to a bank, measure a vendor or send submitted questions to a service. The latency chart and calculation disclose their assumptions.

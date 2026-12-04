@@ -1,0 +1,68 @@
+---
+title: "Latency has a shape. A single number hides it."
+description: "Time to first token, total response time, and the assumptions that get lost between a demo and a benchmark."
+summary: "A small interactive model of response latency shows why token count and generation rate matter—and why an attractive chart is only useful when its assumptions are visible."
+date: 2026-12-02
+category: "Technology Experiments"
+tags: ["Benchmarks", "Performance", "Cloud and Infrastructure"]
+draft: false
+demo: true
+---
+
+import InteractiveSimulation from '../../components/InteractiveSimulation';
+import BenchmarkChart from '../../components/BenchmarkChart';
+import TechnicalCallout from '../../components/TechnicalCallout.astro';
+import KeyTakeaways from '../../components/KeyTakeaways.astro';
+
+## Decide which clock matters
+
+An assistant that begins streaming quickly may still take a long time to finish. A batch process may care about completion time more than the first token. A user interface may need both measures.
+
+Before comparing systems, define the unit of experience: time to first token, end-to-end latency, or useful task completion. The measurements answer different questions.
+
+## A small model you can inspect
+
+The calculator below uses a deliberately simple relationship. It is not calibrated to a particular vendor or model.
+
+$$
+T_{total} = T_{fixed} + T_{retrieval} + \frac{N_{output}}{R_{generation}}
+$$
+
+Here, the fixed term is 0.40 seconds, retrieval adds 0.25 seconds when enabled, and generation is modelled at a constant token rate. Queueing, network variability, input processing, and rate limits are excluded.
+
+<InteractiveSimulation client:visible />
+
+Increasing the number of output tokens changes the total even when everything else stays the same. A comparison that gives one model a short response and another a long response may be comparing output budgets as much as inference performance.
+
+## A chart is not a methodology
+
+These values are invented to demonstrate the visual component. Sorting them changes their presentation, not their evidential value.
+
+<BenchmarkChart client:visible />
+
+<TechnicalCallout title="What a real benchmark should disclose" kind="methodology">
+  Identify the model version, hardware or service configuration, dataset, prompt and output budgets, concurrency, cache state, sample count, measurement window, and latency distribution. Keep failed requests in the report.
+</TechnicalCallout>
+
+## Make the experiment reproducible
+
+Start with a small test matrix and record the conditions alongside each result. A descriptive configuration is more useful than a number in a screenshot.
+
+```typescript
+const experiment = {
+  dataset: "synthetic-questions-v1",
+  outputTokenLimit: 300,
+  concurrency: 1,
+  cache: "disabled",
+  metrics: ["time_to_first_token", "total_latency", "errors"],
+};
+```
+
+Keep a distribution of results rather than a single favourable run. Report what was excluded. If a failed request is removed from the latency distribution, account for it in the error rate.
+
+<KeyTakeaways>
+  - State which latency measure you are comparing.
+  - Hold output budgets and experimental conditions consistent.
+  - Disclose assumptions and distinguish synthetic values from measurements.
+  - Publish enough context for someone else to question the result.
+</KeyTakeaways>

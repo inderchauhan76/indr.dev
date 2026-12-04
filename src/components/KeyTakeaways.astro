@@ -1,0 +1,9 @@
+---
+const { title = 'The useful bits' } = Astro.props;
+---
+
+<section class="key-takeaways">
+  <span class="eyebrow">KEY TAKEAWAYS</span>
+  <h2>{title}</h2>
+  <slot />
+</section>

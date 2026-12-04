@@ -1,0 +1,11 @@
+---
+const { title = 'A useful distinction', kind = 'note' } = Astro.props;
+---
+
+<aside class:list={['technical-callout', kind]}>
+  <span class="mono">{kind.toUpperCase()}</span>
+  <strong>{title}</strong>
+  <div>
+    <slot />
+  </div>
+</aside>

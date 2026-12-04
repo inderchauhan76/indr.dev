@@ -1,19 +1,226 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Beta from '../../components/Beta.astro';
+import Icon from '../../components/Icon.astro';
+import ArticleRow from '../../components/ArticleRow.astro';
 import { publishedArticles, formatDate, readingTime } from '../../lib/articles';
 export async function getStaticPaths() {
-  return (await publishedArticles()).map(entry => ({ params: { id: entry.id }, props: { entry } }));
+  return (await publishedArticles()).map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
 }
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
+const all = await publishedArticles();
+const index = all.findIndex((a) => a.id === entry.id);
+const previous = all[index + 1];
+const next = all[index - 1];
+const related = all
+  .filter((a) => a.id !== entry.id)
+  .sort(
+    (a, b) =>
+      Number(b.data.category === entry.data.category) -
+      Number(a.data.category === entry.data.category),
+  )
+  .slice(0, 2);
+const url = new URL(`/articles/${entry.id}/`, Astro.site).href;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: entry.data.title,
+  description: entry.data.description,
+  datePublished: entry.data.date.toISOString(),
+  dateModified: (entry.data.updated || entry.data.date).toISOString(),
+  author: {
+    '@type': entry.data.demo ? 'Organization' : 'Person',
+    name: entry.data.demo
+      ? 'Always in Beta — editorial demonstration'
+      : 'Inder Chauhan',
+    url: new URL('/about/', Astro.site).href,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Always in Beta',
+    url: Astro.site?.href,
+  },
+  image: new URL(`/social/${entry.id}.png`, Astro.site).href,
+  mainEntityOfPage: url,
+  articleSection: entry.data.category,
+};
 ---
-<Base title={`${entry.data.title} — indr.dev`} description={entry.data.description} article>
-  <article class="post">
-    <a class="back-link" href="/">All writing</a>
-    <header class="post-header"><div class="article-meta"><time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time><span>{readingTime(entry.body)} min read</span></div><h1>{entry.data.title}</h1><p class="intro-copy">{entry.data.description}</p><div class="tags">{entry.data.tags.map((tag: string) => <span>{tag}</span>)}</div></header>
-    {headings.filter(h => h.depth === 2).length > 1 && <nav class="toc" aria-label="In this article"><p class="eyebrow">IN THIS ARTICLE</p><ul>{headings.filter(h => h.depth === 2).map(h => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul></nav>}
-    <div class="prose"><Content /></div>
-    <div class="post-end"><p>Thanks for reading.</p><a class="text-link" href="/rss.xml">Get the next article in your RSS reader</a></div>
+
+<Base
+  title={`${entry.data.title} — Always in Beta`}
+  description={entry.data.description}
+  article
+  image={`/social/${entry.id}.png`}
+  noindex={entry.data.demo}
+>
+  <Fragment slot="head">
+    <meta
+      property="article:published_time"
+      content={entry.data.date.toISOString()}
+    />
+    <meta
+      property="article:author"
+      content={
+        entry.data.demo ? 'Always in Beta editorial demo' : 'Inder Chauhan'
+      }
+    />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(jsonld).replace(/</g, '\\u003c')}
+    />
+  </Fragment>
+  <div
+    class="reading-progress"
+    data-reading-progress
+    role="progressbar"
+    aria-label="Article reading progress"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="0"
+  >
+    <span class="progress-line"></span>
+    <span class="progress-robot" aria-hidden="true">
+      <svg viewBox="0 0 32 25">
+        <path d="M16 5V2" stroke="var(--accent)" />
+        <rect
+          x="3"
+          y="5"
+          width="26"
+          height="18"
+          rx="5"
+          fill="var(--panel)"
+          stroke="var(--accent)"
+        />
+        <path
+          d="M11 12v3m10-3v3m-8 4h6"
+          stroke="var(--accent)"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+    </span>
+  </div>
+  <article>
+    <header class="article-header">
+      <a class="back-link" href="/writing/">
+        <Icon name="arrow" size={14} />
+        All transmissions
+      </a>
+      <div class="category-label">{entry.data.category}</div>
+      <h1 data-pagefind-meta="title">{entry.data.title}</h1>
+      <p class="executive-summary" data-pagefind-meta="description">
+        {entry.data.summary || entry.data.description}
+      </p>
+      <div class="article-byline">
+        <div class="author-avatar">{entry.data.demo ? 'aβ' : 'IC'}</div>
+        <div>
+          <strong>
+            {entry.data.demo
+              ? 'Always in Beta · Editorial demo'
+              : 'Inder Chauhan'}
+          </strong>
+          <div class="meta">
+            <time datetime={entry.data.date.toISOString()}>
+              {formatDate(entry.data.date)}
+            </time>
+            <span>·</span>
+            <span>{readingTime(entry.body)} min read</span>
+            {entry.data.updated && (
+              <span>Updated {formatDate(entry.data.updated)}</span>
+            )}
+          </div>
+        </div>
+        <a
+          class="share-link"
+          href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span aria-hidden="true">in</span> Share article
+        </a>
+      </div>
+      <div class="article-tags">
+        {entry.data.tags.map((tag: string) => (
+          <span>{tag}</span>
+        ))}
+      </div>
+      {entry.data.demo && (
+        <aside class="demo-notice">
+          Editorial demonstration · This starter article illustrates the site’s
+          reading experience and technical components. It is not a report of
+          original research or production measurements.
+        </aside>
+      )}
+    </header>
+    <div class="article-layout">
+      <aside class="article-toc">
+        <p class="eyebrow">ON THIS PAGE</p>
+        <ul>
+          {headings
+            .filter((h) => h.depth === 2)
+            .map((h) => (
+              <li>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+        </ul>
+        <Beta state="reading" mini />
+      </aside>
+      <div class="article-body">
+        <div class="prose" data-article-body data-pagefind-body>
+          <Content />
+        </div>
+        <div class="article-end" data-article-end>
+          <Beta state="reading" mini />
+          <div>
+            <strong>One iteration wiser.</strong>
+            <p>
+              Thanks for reading.{' '}
+              <a class="accent" href="/rss.xml">
+                Follow the next transmission via RSS.
+              </a>
+            </p>
+          </div>
+        </div>
+        <nav class="post-navigation" aria-label="Article navigation">
+          <div>
+            {previous && (
+              <a href={`/articles/${previous.id}/`}>
+                <span class="mono">PREVIOUS TRANSMISSION</span>
+                {previous.data.title}
+              </a>
+            )}
+          </div>
+          <div class="next">
+            {next && (
+              <a href={`/articles/${next.id}/`}>
+                <span class="mono">NEXT TRANSMISSION</span>
+                {next.data.title}
+              </a>
+            )}
+          </div>
+        </nav>
+      </div>
+    </div>
   </article>
+  {related.length > 0 && (
+    <section class="related-section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">KEEP THE THREAD GOING</span>
+          <h2>
+            Related transmissions<span class="accent">.</span>
+          </h2>
+        </div>
+      </div>
+      {related.map((entry) => (
+        <ArticleRow entry={entry} />
+      ))}
+    </section>
+  )}
 </Base>

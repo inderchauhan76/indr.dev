@@ -1,0 +1,244 @@
+---
+const {
+  state = 'idle',
+  hero = false,
+  mini = false,
+  comment = '',
+} = Astro.props;
+---
+
+<div
+  class:list={['beta', { 'beta-hero': hero, 'beta-mini': mini }]}
+  data-beta
+  data-state={state}
+  data-initial-state={state}
+  aria-label="Beta, the curious robot mascot"
+  role="img"
+>
+  {!mini && (
+    <span class="beta-bubble" data-beta-bubble>
+      {comment || 'Currently overthinking.'}
+    </span>
+  )}
+  <svg
+    viewBox="0 0 360 330"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <ellipse
+      class="beta-shadow"
+      cx="183"
+      cy="306"
+      rx="81"
+      ry="8"
+      fill="currentColor"
+      opacity=".07"
+    />
+    <g class="beta-body">
+      <g class="beta-arm beta-arm-left">
+        <path
+          d="M124 189c-22 4-30 22-27 42"
+          stroke="var(--robot-edge)"
+          stroke-width="16"
+          stroke-linecap="round"
+        />
+        <path
+          d="M96 230v13m0-8-10 5m10-5 10 5"
+          stroke="var(--robot-fill)"
+          stroke-width="7"
+          stroke-linecap="round"
+        />
+      </g>
+      <g class="beta-arm beta-arm-right">
+        <path
+          d="M237 190c22 3 33 18 34 39"
+          stroke="var(--robot-edge)"
+          stroke-width="16"
+          stroke-linecap="round"
+        />
+        <path
+          d="M271 230v14m0-8-10 5m10-5 10 5"
+          stroke="var(--robot-fill)"
+          stroke-width="7"
+          stroke-linecap="round"
+        />
+      </g>
+      <path
+        d="M147 249v33m65-33v33"
+        stroke="var(--robot-edge)"
+        stroke-width="17"
+        stroke-linecap="round"
+      />
+      <rect
+        x="128"
+        y="276"
+        width="36"
+        height="17"
+        rx="7"
+        fill="var(--robot-fill)"
+        stroke="var(--robot-edge)"
+        stroke-width="2"
+      />
+      <rect
+        x="198"
+        y="276"
+        width="36"
+        height="17"
+        rx="7"
+        fill="var(--robot-fill)"
+        stroke="var(--robot-edge)"
+        stroke-width="2"
+      />
+      <path
+        d="M133 171h93l15 69c2 13-7 23-20 23h-80c-13 0-22-10-20-23l12-69Z"
+        fill="var(--robot-fill)"
+        stroke="var(--robot-edge)"
+        stroke-width="3"
+      />
+      <rect
+        x="151"
+        y="198"
+        width="60"
+        height="42"
+        rx="8"
+        fill="var(--robot-screen)"
+        stroke="var(--robot-edge)"
+        stroke-width="2"
+      />
+      <path
+        d="m168 213 9 6-9 6m19 0h9"
+        stroke="var(--accent)"
+        stroke-width="3"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <circle cx="221" cy="241" r="3" fill="var(--accent)" />
+      <g class="beta-head">
+        <g class="beta-antenna">
+          <path d="M180 68V40" stroke="var(--robot-edge)" stroke-width="4" />
+          <circle cx="180" cy="34" r="8" fill="var(--accent)" />
+          <circle
+            cx="180"
+            cy="34"
+            r="15"
+            stroke="var(--accent)"
+            opacity=".15"
+          />
+        </g>
+        <rect
+          x="89"
+          y="106"
+          width="17"
+          height="32"
+          rx="7"
+          fill="var(--robot-edge)"
+        />
+        <rect
+          x="256"
+          y="106"
+          width="17"
+          height="32"
+          rx="7"
+          fill="var(--robot-edge)"
+        />
+        <rect
+          x="102"
+          y="67"
+          width="158"
+          height="111"
+          rx="33"
+          fill="var(--robot-fill)"
+          stroke="var(--robot-edge)"
+          stroke-width="3"
+        />
+        <rect
+          x="118"
+          y="84"
+          width="126"
+          height="73"
+          rx="21"
+          fill="var(--robot-screen)"
+        />
+        <path
+          d="M126 89h22"
+          stroke="white"
+          stroke-width="2"
+          opacity=".08"
+          stroke-linecap="round"
+        />
+        <g class="beta-eyes">
+          <rect
+            class="beta-eye"
+            x="143"
+            y="107"
+            width="12"
+            height="18"
+            rx="6"
+            fill="var(--accent)"
+          />
+          <rect
+            class="beta-eye"
+            x="207"
+            y="107"
+            width="12"
+            height="18"
+            rx="6"
+            fill="var(--accent)"
+          />
+        </g>
+        <path
+          class="beta-mouth"
+          d="M172 137q9 6 18 0"
+          stroke="var(--accent)"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <g class="beta-glasses">
+          <path
+            d="M130 105h43l-5 19h-28Zm58 0h43l-9 19h-29Z"
+            fill="#101411"
+            stroke="var(--accent)"
+            stroke-width="2"
+          />
+          <path d="M172 109h17" stroke="var(--accent)" stroke-width="3" />
+        </g>
+      </g>
+      <g class="beta-magnifier">
+        <circle
+          cx="264"
+          cy="210"
+          r="18"
+          fill="var(--robot-screen)"
+          fill-opacity=".6"
+          stroke="var(--accent)"
+          stroke-width="4"
+        />
+        <path
+          d="m278 224 15 15"
+          stroke="var(--accent)"
+          stroke-width="6"
+          stroke-linecap="round"
+        />
+      </g>
+    </g>
+    <g class="beta-confetti" stroke="var(--accent)" stroke-width="3">
+      <path d="m80 76 7 7m190-7 8-8M66 153h9m211-23h9M110 37l-3-9m140 15 4-9" />
+    </g>
+    <text
+      class="beta-zzz"
+      x="250"
+      y="69"
+      fill="var(--accent)"
+      font-size="22"
+      font-family="monospace"
+    >
+      z z
+    </text>
+  </svg>
+  {hero && (
+    <span class="beta-caption">
+      <span class="live-dot"></span> BETA / RESIDENT OVERTHINKER
+    </span>
+  )}
+</div>

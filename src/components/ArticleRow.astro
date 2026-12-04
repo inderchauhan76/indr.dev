@@ -1,0 +1,33 @@
+---
+import { formatDate, readingTime } from '../lib/articles';
+import Icon from './Icon.astro';
+const { entry } = Astro.props;
+---
+
+<article class="transmission" data-category={entry.data.category}>
+  <div class="transmission-category">
+    <span class="category-label">{entry.data.category}</span>
+    {entry.data.demo && <span class="demo-label">EDITORIAL DEMO</span>}
+  </div>
+  <div class="transmission-main">
+    <h3>
+      <a href={`/articles/${entry.id}/`}>{entry.data.title}</a>
+    </h3>
+    <p>{entry.data.description}</p>
+    <div class="meta">
+      <time datetime={entry.data.date.toISOString()}>
+        {formatDate(entry.data.date)}
+      </time>
+      <span>·</span>
+      <span>{readingTime(entry.body)} min read</span>
+    </div>
+  </div>
+  <a
+    class="row-arrow"
+    href={`/articles/${entry.id}/`}
+    aria-label={`Read ${entry.data.title}`}
+    tabindex="-1"
+  >
+    <Icon name="arrow" size={22} />
+  </a>
+</article>

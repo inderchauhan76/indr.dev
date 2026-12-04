@@ -1,0 +1,68 @@
+---
+title: "Before the banking AI pilot, draw the boundaries"
+description: "A useful prototype starts with a less glamorous question: what should this system never be allowed to do?"
+summary: "A practical architecture thought experiment for banking AI: distinguish information from action, keep permissions explicit, and make human review a designed part of the workflow."
+date: 2026-12-03
+category: "AI in Banking"
+tags: ["Governance", "Enterprise Architecture", "Boundaries"]
+draft: false
+demo: true
+---
+
+import ComparisonTable from '../../components/ComparisonTable.astro';
+import TechnicalCallout from '../../components/TechnicalCallout.astro';
+import RobotComment from '../../components/RobotComment.astro';
+import KeyTakeaways from '../../components/KeyTakeaways.astro';
+import ReferenceList from '../../components/ReferenceList.astro';
+
+## Start with the decision
+
+Consider a fictional internal assistant that helps staff locate policy documents. Its first task is information retrieval. That does not make it an appropriate system for changing an account, making a credit decision, or initiating a payment.
+
+The distinction sounds obvious until a prototype grows. A conversational interface makes multiple capabilities look like a single surface. Architecture needs to keep the underlying authorities separate.
+
+This article is a design thought experiment. It does not describe a real bank, a regulatory assessment, or a production deployment.
+
+## Separate information from action
+
+A read-only policy assistant can still expose confidential material or misstate a policy. Adding actions introduces another set of failure modes. Make those differences visible before wiring a tool into a model.
+
+<ComparisonTable caption="Illustrative capability boundaries" headers={['Capability','Allowed in this prototype','Required boundary']} rows={[['Find a policy passage','Yes, with document permissions','Authorisation before retrieval'],['Summarise a retrieved passage','Yes, labelled and cited','Source traceability and limitations'],['Change a customer record','No','Separate approved workflow'],['Make an eligibility decision','No','Outside the prototype’s purpose']]} />
+
+The architecture should be able to enforce these rules even if the model produces the wrong instruction. A prompt that says “do not transfer money” is less useful than an application that has no payment capability.
+
+## Give human review a real place
+
+“Human in the loop” is incomplete without a definition of what the human sees, what they can reject, and how their decision is recorded. A reviewer should receive the source material and the proposed action, rather than just a fluent explanation.
+
+```mermaid
+flowchart LR
+  A[Staff question] --> B[Identity and document access]
+  B --> C[Authorised retrieval]
+  C --> D[Draft with source links]
+  D --> E[Staff review]
+  E --> F[Existing approved workflow]
+```
+
+<TechnicalCallout title="Keep the prototype honest" kind="scope">
+  Use synthetic examples. State which controls are implemented and which are only drawn on the diagram. A convincing demo is not evidence that a control works under adversarial conditions.
+</TechnicalCallout>
+
+## Ask what evidence would change your mind
+
+Before measuring quality, define the outcomes that matter. Can the system decline an unsupported question? Does retrieval respect access restrictions? Can a reviewer find the supporting passage? What does the system do when a dependency fails?
+
+A broad risk framework can help organise these questions; it does not replace the institution’s own legal, security, model-risk, and operational review.[1](#ref-1)
+
+<RobotComment state="confused">
+  A very persuasive answer is still not an access-control mechanism.
+</RobotComment>
+
+<KeyTakeaways title="Draw the limits before the demo">
+  - Define the task and the decisions it is not authorised to make.
+  - Enforce capability boundaries outside the model.
+  - Give reviewers evidence, context, and a meaningful ability to reject.
+  - Make prototype assumptions visible before interpreting its results.
+</KeyTakeaways>
+
+<ReferenceList items={[{title:'NIST — AI Risk Management Framework',url:'https://www.nist.gov/itl/ai-risk-management-framework'}]} />

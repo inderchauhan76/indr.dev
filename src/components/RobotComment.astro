@@ -1,0 +1,14 @@
+---
+import Beta from './Beta.astro';
+const { state = 'reading' } = Astro.props;
+---
+
+<aside class="robot-comment">
+  <Beta state={state} mini />
+  <div>
+    <span class="mono accent">BETA HAS A THOUGHT</span>
+    <div>
+      <slot />
+    </div>
+  </div>
+</aside>

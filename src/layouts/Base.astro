@@ -1,48 +1,186 @@
 ---
 import '../styles/global.css';
-const { title = 'indr.dev — Technical notes & articles', description = 'Technical articles, practical notes, and ideas by Inder.', article = false } = Astro.props;
+import 'katex/dist/katex.min.css';
+import Icon from '../components/Icon.astro';
+import Beta from '../components/Beta.astro';
+const {
+  title = 'Always in Beta — Making sense of a world running on AI.',
+  description = 'Independent perspectives on AI, enterprise architecture, banking and the technology shaping our future.',
+  article = false,
+  image = '/social/default.png',
+  noindex = false,
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
+
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    <meta name="theme-color" content="#fafaf9" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F1F2F0" />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" type="application/rss+xml" title="indr.dev RSS" href="/rss.xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Always in Beta"
+      href="/rss.xml"
+    />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:site_name" content="Always in Beta" />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
-      try { document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch {}
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('aib-theme') === 'dark' ? 'dark' : 'light';
+        document.documentElement.dataset.motion =
+          localStorage.getItem('beta-motion') || 'on';
+      } catch {}
     </script>
+    <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <div class="shell">
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <div class="site-wrap">
       <header class="site-header">
-        <a class="brand" href="/" aria-label="indr.dev home">indr<span class="brand-dot">.</span>dev<span class="cursor" aria-hidden="true">_</span></a>
+        <a class="brand" href="/" aria-label="Always in Beta home">
+          always in beta<span>.</span>
+          <i class="live-dot" aria-hidden="true"></i>
+        </a>
         <nav aria-label="Main navigation">
-          <a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>Writing</a>
-          <a href="/about/" aria-current={Astro.url.pathname === '/about/' ? 'page' : undefined}>About</a>
-          <button id="theme-toggle" aria-label="Switch colour theme" title="Switch colour theme"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z" /></svg></button>
+          <a
+            href="/writing/"
+            aria-current={
+              Astro.url.pathname.startsWith('/writing') || article
+                ? 'page'
+                : undefined
+            }
+          >
+            Writing
+          </a>
+          <a
+            href="/lab/"
+            aria-current={
+              Astro.url.pathname.startsWith('/lab') ? 'page' : undefined
+            }
+          >
+            Lab<span class="nav-lab">↗</span>
+          </a>
+          <a
+            href="/about/"
+            aria-current={
+              Astro.url.pathname.startsWith('/about') ? 'page' : undefined
+            }
+          >
+            About
+          </a>
         </nav>
+        <div class="header-tools">
+          <button
+            class="icon-button"
+            data-open-search
+            aria-label="Search articles"
+          >
+            <Icon name="search" />
+          </button>
+          <span class="tool-divider"></span>
+          <button
+            class="icon-button"
+            id="theme-toggle"
+            aria-label="Switch colour theme"
+          >
+            <span class="theme-sun">
+              <Icon name="sun" />
+            </span>
+            <span class="theme-moon">
+              <Icon name="moon" />
+            </span>
+          </button>
+        </div>
       </header>
-      <main id="main"><slot /></main>
-      <footer class="site-footer"><span>© {new Date().getFullYear()} Inder</span><div><a href="/rss.xml">RSS feed</a><span class="footer-note">Written with curiosity.</span></div></footer>
+      <main id="main">
+        <slot />
+      </main>
+      <footer class="site-footer" data-pagefind-ignore>
+        <div class="footer-top">
+          <div>
+            <a class="brand" href="/">
+              always in beta<span>.</span>
+            </a>
+            <p>Human curiosity. Machine intelligence.</p>
+          </div>
+          <div class="footer-links">
+            <a
+              href="https://github.com/inderchauhan76/indr.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub <Icon name="arrow" size={14} />
+            </a>
+            <a href="/rss.xml">
+              RSS <Icon name="rss" size={14} />
+            </a>
+            <a href="/about/">About</a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© {new Date().getFullYear()} Inder Chauhan</span>
+          <span class="system-status">
+            <i class="live-dot"></i>
+            <span data-system-status>System status: Thinking.</span>
+          </span>
+          <div class="footer-controls">
+            <button data-motion-toggle aria-pressed="false">
+              Animations: on
+            </button>
+            <button
+              data-beta-easter
+              class="version"
+              title="Every version is a beginning"
+            >
+              v0.2.0 / beta
+            </button>
+          </div>
+        </div>
+      </footer>
     </div>
-    <script>
-      document.getElementById('theme-toggle')?.addEventListener('click', () => {
-        const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = theme;
-        try { localStorage.setItem('theme', theme); } catch {}
-      });
-    </script>
+    <dialog
+      id="search-dialog"
+      class="search-dialog"
+      aria-labelledby="search-title"
+    >
+      <div class="search-top">
+        <h2 id="search-title">Search transmissions</h2>
+        <button class="icon-button" data-close-search aria-label="Close search">
+          ✕
+        </button>
+      </div>
+      <div class="search-mascot">
+        <Beta state="search" mini />
+        <p>Ask the archive. No prompt engineering required.</p>
+      </div>
+      <div id="pagefind-search"></div>
+      <p class="search-help">
+        Press Escape to close · Search runs entirely in your browser.
+      </p>
+    </dialog>
+    <div class="initialisation" aria-hidden="true">
+      SYSTEM INITIALISED / CURIOSITY ONLINE
+    </div>
+    <script src="../scripts/site.ts"></script>
+    <script src="../scripts/beta.ts"></script>
   </body>
 </html>

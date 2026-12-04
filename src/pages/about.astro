@@ -1,7 +1,87 @@
 ---
 import Base from '../layouts/Base.astro';
+import Beta from '../components/Beta.astro';
 ---
-<Base title="About — indr.dev" description="About Inder and this technical notebook.">
-  <section class="page-intro"><p class="eyebrow">BEHIND THE NOTEBOOK</p><h1>Hello, I’m Inder<span class="accent">.</span></h1><p class="intro-copy">This is my space for technical articles, practical notes, and ideas.</p></section>
-  <div class="prose about-prose"><h2>Learning, in the open.</h2><p>I created indr.dev as a home for my technical writing. A place to collect explanations, explore ideas, and share useful things along the way.</p><p>You’ll find new articles on the <a href="/">notebook</a> as they’re published. If you prefer to read in your own feed reader, you can <a href="/rss.xml">subscribe via RSS</a>.</p><hr /><p class="muted">A personal site. An ongoing notebook.</p></div>
+
+<Base
+  title="About — Always in Beta"
+  description="An independent technical publication by Inder Chauhan. Human curiosity. Machine intelligence."
+>
+  <div class="page-heading">
+    <p class="eyebrow">ABOUT / A PERMANENT WORK IN PROGRESS</p>
+    <h1>
+      Always curious.
+      <br />
+      Always in beta<span class="accent">.</span>
+    </h1>
+    <p>Human curiosity. Machine intelligence.</p>
+  </div>
+  <div class="about-layout">
+    <div class="prose" data-pagefind-body>
+      <h2>A notebook for the in-between.</h2>
+      <p>
+        I’m Inder Chauhan. This is my independent space for making sense of AI
+        and the systems around it.
+      </p>
+      <p>
+        Always in Beta sits between an engineering notebook and a technology
+        magazine: a place for practical technical writing, architecture
+        diagrams, experiments, and opinions that leave room to change.
+      </p>
+      <p>
+        The focus is AI, AI engineering, enterprise architecture, banking, cloud
+        infrastructure, and the experiments that connect them. The aim is
+        simple: make complex ideas easier to question and understand.
+      </p>
+      <h2>Why “always in beta”?</h2>
+      <p>
+        Because learning is an ongoing release. Technology changes. Evidence
+        improves. Good explanations get revised. A useful point of view should
+        be able to do the same.
+      </p>
+      <h2>Meet Beta.</h2>
+      <p>
+        The small robot around here is Beta: resident overthinker, occasional
+        diagram companion, and a reminder that even intelligent systems can use
+        a little humility.
+      </p>
+      <p>
+        Beta never needs your attention. Turn animations off in the footer
+        whenever you prefer a quieter page. Your device’s reduced-motion
+        preference is respected too.
+      </p>
+      <h2>A note on the first articles.</h2>
+      <p>
+        The initial articles are labelled editorial demonstrations, created as
+        part of the website build. They show the available layouts and
+        components; they aren’t presented as my published research or measured
+        experiments. Original articles will be added here over time.
+      </p>
+      <p>
+        Follow the <a href="/rss.xml">RSS feed</a> or explore the{' '}
+        <a href="/lab/">Tech Lab</a>. Source code lives on{' '}
+        <a
+          href="https://github.com/inderchauhan76/indr.dev"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub
+        </a>
+        .
+      </p>
+    </div>
+    <aside>
+      <Beta state="reading" />
+      <div class="about-manifesto">
+        <span class="eyebrow">THE EDITORIAL DEFAULTS</span>
+        <ul>
+          <li>Ask better questions.</li>
+          <li>Show the architecture.</li>
+          <li>Separate evidence from opinion.</li>
+          <li>Make the assumptions visible.</li>
+          <li>Leave room for the next iteration.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
 </Base>

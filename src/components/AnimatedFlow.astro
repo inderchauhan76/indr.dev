@@ -1,0 +1,15 @@
+---
+const { steps = ['Question', 'Context', 'Inference', 'Answer'] } = Astro.props;
+---
+
+<div class="animated-flow" role="list" aria-label="Data flow">
+  {steps.map((step: string, i: number) => (
+    <div role="listitem">
+      <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+      <strong>{step}</strong>
+      {i < steps.length - 1 && (
+        <span aria-hidden="true" class="flow-connector"></span>
+      )}
+    </div>
+  ))}
+</div>

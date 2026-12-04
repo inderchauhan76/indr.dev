@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleRow from '../components/ArticleRow.astro';
+import { publishedArticles } from '../lib/articles';
+const articles = await publishedArticles();
+const categories = [
+  'Artificial Intelligence',
+  'AI Engineering',
+  'Enterprise Architecture',
+  'AI in Banking',
+  'Cloud and Infrastructure',
+  'Technology Experiments',
+];
+---
+
+<Base
+  title="Writing — Always in Beta"
+  description="Independent writing on AI, engineering, enterprise architecture, banking and infrastructure."
+>
+  <div class="page-heading">
+    <p class="eyebrow">THE NOTEBOOK / ALL TRANSMISSIONS</p>
+    <h1>
+      Thinking, out loud<span class="accent">.</span>
+    </h1>
+    <p>
+      Ideas worth exploring. Systems worth questioning.
+      <br />A notebook for a world that refuses to stand still.
+    </p>
+  </div>
+  <section class="writing-page">
+    <div class="writing-filters" aria-label="Filter writing by category">
+      <button
+        class="filter-button"
+        data-category-filter="all"
+        aria-pressed="true"
+      >
+        All transmissions
+      </button>
+      {categories.map((category) => (
+        <button
+          class="filter-button"
+          data-category-filter={category}
+          aria-pressed="false"
+        >
+          {category}
+        </button>
+      ))}
+    </div>
+    <div class="article-list">
+      {articles.map((entry) => (
+        <ArticleRow entry={entry} />
+      ))}
+    </div>
+    <p id="filter-empty" hidden class="content-note" role="status">
+      No transmissions in this category yet. The next iteration is on its way.
+    </p>
+    <p class="content-note">
+      Editorial demos are clearly labelled and are provided to demonstrate the
+      publishing experience.
+    </p>
+  </section>
+</Base>
+<script>
+  const buttons = [
+    ...document.querySelectorAll<HTMLButtonElement>('[data-category-filter]'),
+  ];
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      const category = button.dataset.categoryFilter;
+      let visible = 0;
+      document.querySelectorAll<HTMLElement>('.transmission').forEach((row) => {
+        row.hidden = category !== 'all' && row.dataset.category !== category;
+        if (!row.hidden) visible++;
+      });
+      buttons.forEach((b) =>
+        b.setAttribute('aria-pressed', String(b === button)),
+      );
+      const empty = document.querySelector<HTMLElement>('#filter-empty');
+      if (empty) empty.hidden = visible > 0;
+    }),
+  );
+</script>

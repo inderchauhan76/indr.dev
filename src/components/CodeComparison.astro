@@ -1,0 +1,21 @@
+---
+import { Code } from 'astro:components';
+const {
+  before,
+  after,
+  lang = 'typescript',
+  beforeLabel = 'Before',
+  afterLabel = 'After',
+} = Astro.props;
+---
+
+<div class="code-comparison">
+  <div>
+    <span class="mono">{beforeLabel}</span>
+    <Code code={before} lang={lang} theme="github-dark" />
+  </div>
+  <div>
+    <span class="mono accent">{afterLabel}</span>
+    <Code code={after} lang={lang} theme="github-dark" />
+  </div>
+</div>

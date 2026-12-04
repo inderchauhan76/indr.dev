@@ -1,0 +1,76 @@
+---
+title: "Your AI architecture is more than a model"
+description: "The interesting engineering happens around the model. A closer look at context, control, and the boundaries between them."
+summary: "A capable model is a component. A dependable AI application is a system. Explore the layers that turn a question into a bounded, traceable response—and the trade-offs each layer introduces."
+date: 2026-12-04
+category: "AI Engineering"
+tags: ["Architecture", "RAG", "System design"]
+featured: true
+draft: false
+demo: true
+---
+
+import ArchitectureDiagram from '../../components/ArchitectureDiagram';
+import AnimatedFlow from '../../components/AnimatedFlow.astro';
+import TechnicalCallout from '../../components/TechnicalCallout.astro';
+import RobotComment from '../../components/RobotComment.astro';
+import KeyTakeaways from '../../components/KeyTakeaways.astro';
+import ReferenceList from '../../components/ReferenceList.astro';
+import CodeComparison from '../../components/CodeComparison.astro';
+
+## Start with the boundary
+
+When we draw an AI application as a box labelled “LLM”, we hide most of the architecture. The model doesn’t decide which documents a user may read. It doesn’t define the retention policy for a conversation. It doesn’t establish what a business process is allowed to do.
+
+Those decisions belong to the surrounding system. A useful first diagram should make its boundaries visible: where identity is checked, how context is selected, where a model is called, and what happens before an answer reaches the user.
+
+<AnimatedFlow steps={['Question', 'Authorised context', 'Generation', 'Checked response']} />
+
+A diagram is an argument about responsibility. If a responsibility has no home, the architecture is incomplete.
+
+## Follow a request
+
+Try the explorer below. Switch retrieval off and the demonstration withholds its policy answer. Switch caching on and repeat a question to see a local cache hit. Enter a synthetic eight-digit identifier to trigger the deliberately simple demonstration guardrail.
+
+<ArchitectureDiagram client:visible />
+
+This is a deterministic teaching tool. Its policy corpus is fictional, its matching is intentionally simple, and it does not call an AI model. Its value is in making cause and effect visible.
+
+## Context is a permission decision
+
+Retrieval-augmented generation introduces retrieved material into a generation workflow. The original RAG work explores combining a parametric generator with non-parametric memory.[1](#ref-1) In an enterprise application, that retrieval step also needs an access-control story.
+
+“Relevant” and “authorised” are separate properties. A passage may be a perfect semantic match while still being unavailable to the current user. The retrieval boundary should apply the same document permissions the rest of the application respects.
+
+<TechnicalCallout title="Retrieved content is data, not authority" kind="boundary">
+  A passage can contain instructions, errors, or hostile content. Retrieving it does not make it a trusted system instruction. Preserve the distinction between application policy and source material.
+</TechnicalCallout>
+
+The same issue appears in caching. A globally keyed cache can accidentally turn one user’s authorised answer into another user’s disclosure. Cache keys, eviction rules, and eligibility checks deserve architectural attention.
+
+## Make failure a designed outcome
+
+A system should have a useful answer to “what if the source is missing?” Sometimes that answer is a refusal to infer a policy. Sometimes it is an explicit handoff. It should not silently become a more confident guess.
+
+The following simplified type makes that decision visible to callers. It is a design sketch, not a complete production implementation.
+
+<CodeComparison before={'type Answer = string;\n\n// Every outcome looks like success.'} after={'type Answer =\n  | { kind: "grounded"; text: string; sources: string[] }\n  | { kind: "insufficient-context"; reason: string }\n  | { kind: "blocked"; policy: string };'} />
+
+<RobotComment>
+  “It depends” is a terrible API response. It is, however, an excellent reason to define the response type.
+</RobotComment>
+
+## Observe the whole path
+
+Useful observability includes retrieval outcomes, policy decisions, model behaviour, and the final application outcome. Store only what you are authorised to retain. Logging a sensitive prompt can create a new data problem while you are trying to understand an old one.
+
+Risk management is an ongoing system concern, rather than a single model evaluation. NIST’s AI Risk Management Framework provides a broader frame for thinking about these responsibilities.[2](#ref-2)
+
+<KeyTakeaways>
+  - Start with responsibilities and boundaries, then choose components.
+  - Apply document permissions before context reaches the model.
+  - Treat missing evidence as a legitimate system outcome.
+  - Observe the application without collecting unnecessary sensitive data.
+</KeyTakeaways>
+
+<ReferenceList items={[{title:'Lewis et al. — Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',url:'https://arxiv.org/abs/2005.11401'},{title:'NIST — AI Risk Management Framework',url:'https://www.nist.gov/itl/ai-risk-management-framework'}]} />
