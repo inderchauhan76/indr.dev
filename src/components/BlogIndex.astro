@@ -1,0 +1,124 @@
+---
+import BlogSidebar from './BlogSidebar.astro';
+import ArticleRow from './ArticleCard.astro';
+import Icon from './Icon.astro';
+import ArchitectureDiagram from './ArchitectureDiagram';
+import { publishedArticles } from '../lib/articles';
+const articles = await publishedArticles();
+---
+
+<div class="blog-layout">
+  <BlogSidebar />
+  <div class="blog-content">
+    <section class="blog-banner" aria-labelledby="blog-title">
+      <p class="banner-kicker">Ideas, systems & the world ahead</p>
+      <h1 id="blog-title">Always in Beta</h1>
+      <p>Making sense of a world running on AI.</p>
+      <button class="blog-search" data-open-search>
+        <Icon name="search" size={21} />
+        <span>Search articles</span>
+        <kbd>/</kbd>
+      </button>
+    </section>
+    <section class="posts-section" aria-labelledby="posts-title">
+      <div class="posts-heading">
+        <div>
+          <p class="eyebrow">THE NOTEBOOK</p>
+          <h2 id="posts-title">Latest perspectives</h2>
+        </div>
+        <span class="post-count" aria-live="polite">
+          {articles.length} articles
+        </span>
+      </div>
+      <div class="article-grid">
+        {articles.map((entry) => (
+          <ArticleRow entry={entry} />
+        ))}
+      </div>
+      <div id="filter-empty" class="blog-empty" role="status" hidden>
+        <h3>A new perspective is on its way.</h3>
+        <p>
+          There are no posts in this topic yet. Explore all posts in the
+          meantime.
+        </p>
+        <button data-category-filter="all">View all posts</button>
+      </div>
+      <p class="content-note">
+        The first articles are labelled editorial demos, illustrating the
+        reading experience.
+      </p>
+    </section>
+    <section class="blog-explore" aria-labelledby="explore-title">
+      <div class="explore-copy">
+        <p class="eyebrow">BEYOND THE ARTICLE</p>
+        <h2 id="explore-title">
+          Ideas are better
+          <br />
+          when you can explore them.
+        </h2>
+        <p>
+          Follow a request through an AI system. Experiment with retrieval,
+          guardrails and caching in the interactive lab.
+        </p>
+        <a href="/lab/" class="explore-button">
+          Explore the tech lab
+        </a>
+        <span class="explore-note">
+          Interactive demos · Run locally in your browser
+        </span>
+      </div>
+      <div class="explore-diagram">
+        <ArchitectureDiagram client:visible compact />
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+  const sidebar =
+    document.querySelector<HTMLDetailsElement>('.sidebar-sections');
+  if (sidebar && matchMedia('(max-width: 700px)').matches) sidebar.open = false;
+  const filters = [
+    ...document.querySelectorAll<HTMLButtonElement>('[data-category-filter]'),
+  ];
+  function filterPosts(category: string) {
+    let visible = 0;
+    document.querySelectorAll<HTMLElement>('.transmission').forEach((card) => {
+      card.hidden = category !== 'all' && card.dataset.category !== category;
+      if (!card.hidden) visible++;
+    });
+    filters.forEach((button) =>
+      button.setAttribute(
+        'aria-pressed',
+        String(button.dataset.categoryFilter === category),
+      ),
+    );
+    const heading = document.querySelector('#posts-title');
+    if (heading)
+      heading.textContent =
+        category === 'all' ? 'Latest perspectives' : category;
+    const count = document.querySelector('.post-count');
+    if (count)
+      count.textContent = `${visible} ${visible === 1 ? 'article' : 'articles'}`;
+    const empty = document.querySelector<HTMLElement>('#filter-empty');
+    if (empty) empty.hidden = visible > 0;
+  }
+  filters.forEach((button) =>
+    button.addEventListener('click', () =>
+      filterPosts(button.dataset.categoryFilter || 'all'),
+    ),
+  );
+  document.addEventListener('keydown', (event) => {
+    const target = event.target as HTMLElement;
+    if (
+      event.key === '/' &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) &&
+      !target.isContentEditable &&
+      !document.querySelector('dialog[open]')
+    ) {
+      event.preventDefault();
+      document.querySelector<HTMLButtonElement>('.blog-search')?.click();
+    }
+  });
+</script>

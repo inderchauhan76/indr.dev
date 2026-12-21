@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/blog.css';
 import 'katex/dist/katex.min.css';
 import Icon from '../components/Icon.astro';
 import Beta from '../components/Beta.astro';
@@ -20,7 +21,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#F1F2F0" />
+    <meta name="theme-color" content="#ffffff" />
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

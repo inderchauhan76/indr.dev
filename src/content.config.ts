@@ -12,6 +12,7 @@ const articles = defineCollection({
     draft: z.boolean().default(true),
     category: z.string().default('Technology Experiments'),
     summary: z.string().optional(),
+    cover: z.string().optional(),
     featured: z.boolean().default(false),
     demo: z.boolean().default(false),
     updated: z.coerce.date().optional(),

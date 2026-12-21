@@ -97,3 +97,9 @@ npx wrangler deploy --dry-run
 ```
 
 The interactive lab is educational: it does not run a real LLM, connect to a bank, measure a vendor or send submitted questions to a service. The latency chart and calculation disclose their assumptions.
+
+## Blog design
+
+The homepage and writing archive share an image-led card layout with square corners, a left sidebar for recent posts and topic filters, and a search banner. Mobile navigation collapses into Browse the blog. The typography uses Arial/Helvetica for a clean sans-serif appearance similar to the supplied Cisco reference; Cisco proprietary fonts are not bundled. Dark mode, article content, Pagefind search, and the interactive lab remain available.
+
+Optional article frontmatter `cover: /images/example.webp` chooses a dedicated image. Category defaults and generated artwork details are documented in `docs/editorial-artwork.md`.

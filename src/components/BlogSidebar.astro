@@ -1,0 +1,50 @@
+---
+import { publishedArticles } from '../lib/articles';
+const articles = await publishedArticles();
+const categories = [
+  'Artificial Intelligence',
+  'AI Engineering',
+  'Enterprise Architecture',
+  'AI in Banking',
+  'Cloud and Infrastructure',
+  'Technology Experiments',
+];
+---
+
+<aside class="blog-sidebar" data-pagefind-ignore>
+  <details class="sidebar-sections" open>
+    <summary>Browse the blog</summary>
+    <nav aria-label="Browse articles">
+      <button
+        class="sidebar-all"
+        data-category-filter="all"
+        aria-pressed="true"
+      >
+        All posts <span>{articles.length}</span>
+      </button>
+      <h2>Recent</h2>
+      <div class="recent-links">
+        {articles.slice(0, 5).map((entry) => (
+          <a href={`/articles/${entry.id}/`}>{entry.data.title}</a>
+        ))}
+      </div>
+      <h2>Topics</h2>
+      <div class="topic-links">
+        {categories.map((category) => (
+          <button data-category-filter={category} aria-pressed="false">
+            {category}
+          </button>
+        ))}
+      </div>
+    </nav>
+    <div class="sidebar-about">
+      <span>By Inder Chauhan</span>
+      <p>
+        Human curiosity.
+        <br />
+        Machine intelligence.
+      </p>
+      <a href="/about/">About this publication</a>
+    </div>
+  </details>
+</aside>

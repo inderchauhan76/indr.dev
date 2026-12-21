@@ -1,0 +1,45 @@
+---
+import { formatDate, readingTime } from '../lib/articles';
+const { entry } = Astro.props;
+const covers: Record<string, string> = {
+  'AI in Banking': '/images/banking-boundaries.webp',
+  'Enterprise Architecture': '/images/enterprise-systems.webp',
+  'Technology Experiments': '/images/latency.webp',
+};
+const cover =
+  entry.data.cover || covers[entry.data.category] || '/images/ai-systems.webp';
+---
+
+<article class="transmission blog-card" data-category={entry.data.category}>
+  <a
+    class="card-image-link"
+    href={`/articles/${entry.id}/`}
+    tabindex="-1"
+    aria-hidden="true"
+  >
+    <img src={cover} alt="" width="768" height="512" loading="lazy" />
+  </a>
+  <div class="card-body">
+    <div class="card-category">
+      <span>{entry.data.category}</span>
+      {entry.data.demo && <span class="demo-label">EDITORIAL DEMO</span>}
+    </div>
+    <h3>
+      <a href={`/articles/${entry.id}/`}>{entry.data.title}</a>
+    </h3>
+    <p class="card-description">{entry.data.description}</p>
+    <div class="card-author">
+      <span class="author-monogram" aria-hidden="true">
+        IC
+      </span>
+      <span>Inder Chauhan</span>
+    </div>
+    <div class="meta">
+      <time datetime={entry.data.date.toISOString()}>
+        {formatDate(entry.data.date)}
+      </time>
+      <span>·</span>
+      <span>{readingTime(entry.body)} min read</span>
+    </div>
+  </div>
+</article>

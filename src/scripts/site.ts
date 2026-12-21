@@ -18,7 +18,7 @@ document.querySelector('#theme-toggle')?.addEventListener('click', () => {
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute(
       'content',
-      root.dataset.theme === 'dark' ? '#111413' : '#F1F2F0',
+      root.dataset.theme === 'dark' ? '#091827' : '#ffffff',
     );
 });
 const motionButton = document.querySelector<HTMLButtonElement>(
