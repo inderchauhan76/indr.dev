@@ -1,31 +1,33 @@
 ---
-import { Network, ShieldCheck, KeyRound, Bot, Database } from 'lucide-react';
-
-const exchanges = [
-  { service: 'Entra ID', icon: ShieldCheck, request: 'Request identity tokens', response: 'Short-lived tokens', provider: 'microsoft' },
-  { service: 'AWS STS', icon: KeyRound, request: 'Send Entra token', response: 'Temporary role credentials', provider: 'aws' },
-  { service: 'Bedrock', icon: Bot, request: 'Sign list and get requests', response: 'Invoice pilot · AWS', provider: 'aws' },
-  { service: 'Google STS', icon: KeyRound, request: 'Send Entra token', response: 'Google access token', provider: 'google' },
-  { service: 'Vertex AI', icon: Bot, request: 'List and get with token', response: 'Replacement · Google', provider: 'google' },
-];
+const messages = [
+  ['Request sign-in tokens', 1, false],
+  ['Entra tokens', 1, true],
+  ['AWS · Exchange token', 2, false],
+  ['Temporary AWS credentials', 2, true],
+  ['Bedrock · ListAgents, GetAgent', 3, false],
+  ['Invoice pilot', 3, true],
+  ['Google · Exchange token', 2, false],
+  ['Google access token', 2, true],
+  ['Vertex AI · List and get agents', 3, false],
+  ['Replacement', 3, true],
+  ['Add or update both records', 4, false],
+] as const;
 ---
 <figure data-discovery>
   <div class="diagram">
-    <div class="origin"><Network size={22}/>Agent 365 connector</div>
-    <div class="flow">
-      {exchanges.map(({service, icon: Icon, request, response, provider}, index) => (
-        <div class:list={['exchange', provider]} style={`--delay:${index * 1.9}s`}>
-          <div class="traffic">
-            <div class="send">{request}<i></i></div>
-            <div class="reply"><i></i>{response}</div>
-          </div>
-          <div class="endpoint"><Icon size={23}/>{service}</div>
+    <div class="sequence">
+      {['Agent 365 connector', 'Entra ID', 'Cloud STS', 'Agent API', 'Agent registry'].map(label => (
+        <div class="participant">{label}</div>
+      ))}
+      {messages.map(([label, target, reply], index) => (
+        <div class:list={['message', {reply}, index < 2 ? 'identity' : index < 6 ? 'aws' : index < 10 ? 'google' : 'save']}
+             style={`--target:${target};--delay:${index * 1.1}s`}>
+          <span>{label}</span><i></i>
         </div>
       ))}
-      <div class="write">Add or refresh agent records</div>
     </div>
     <div class="registry">
-      <div class="heading"><Database size={19}/>Agent 365 registry</div>
+      <b>Agent registry after sync</b>
       <div class="entry aws">Invoice pilot <span>AWS · Bedrock</span></div>
       <div class="entry google">Replacement <span>Google Cloud · Vertex AI</span></div>
     </div>
@@ -34,44 +36,37 @@ const exchanges = [
       <button type="button" data-replay>Replay</button>
     </div>
   </div>
-  <figcaption>Follow the connector down the left. Each request travels right and its response returns left. This example shows one federated sync over HTTPS. Only the agent records go into the registry.</figcaption>
+  <figcaption>Read from top to bottom. Solid arrows show requests and dashed arrows show replies. The STS and API columns represent each provider’s own services. The two cloud connections can sync independently.</figcaption>
 </figure>
 <style>
-  figure {margin:1.5rem auto;max-width:38rem}
-  .diagram {background:linear-gradient(150deg,#102d45,#081827);color:#edf7ff;border-radius:14px;padding:clamp(.8rem,3vw,1.5rem);font:500 clamp(.8rem,2vw,1rem)/1.3 'Red Hat Text',sans-serif}
-  .origin,.heading {display:flex;align-items:center;gap:.55rem;font-weight:700;font-size:1.1em}
-  .flow {margin:8px 0 0 10px;border-left:2px solid #8cb4cc}
-  .microsoft {--tone:#c4b5fd}
-  .aws {--tone:#ffca83}
-  .google {--tone:#82dcff}
-  .exchange {display:grid;grid-template-columns:minmax(0,1fr) 27%;align-items:center;gap:.5rem;padding:.38rem 0}
-  .endpoint {display:grid;justify-items:center;text-align:center;gap:.25rem;color:var(--tone);font-weight:700}
-  .traffic {text-align:center}
-  .send,.reply {display:grid;gap:.28rem}
-  .reply {margin-top:.65rem;color:var(--tone)}
-  i {height:1px;background:currentColor;position:relative}
-  i::before {content:'';position:absolute;right:0;top:-3px;width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
-  .reply i {transform:rotate(180deg)}
-  i::after {content:'';position:absolute;width:8px;height:8px;top:-4px;left:0;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;opacity:0}
-  .write {padding:.7rem 0 .9rem 1rem;position:relative}
-  .write::before {content:'';position:absolute;width:8px;height:8px;left:-6px;bottom:2px;border:solid #8cb4cc;border-width:0 2px 2px 0;transform:rotate(45deg)}
-  .registry {background:#17354e;border:1px solid #426580;border-radius:10px;padding:.8rem}
-  .entry {display:flex;justify-content:space-between;gap:.5rem;color:var(--tone);border-top:1px solid #37576d;margin-top:.6rem;padding-top:.5rem}
-  .entry span {text-align:right}
-  .controls:not([hidden]) {display:flex;gap:1rem;justify-content:flex-end;margin-top:.75rem}
-  button {color:#c5e7ff;font:inherit;background:transparent;border:0;text-decoration:underline;cursor:pointer;padding:.3rem}
+  figure {margin:1.5rem auto;max-width:42rem}
+  .diagram {background:#0c2135;color:#f0f7ff;border-radius:14px;padding:clamp(.35rem,1.4vw,1rem);font:500 clamp(.78rem,2vw,1rem)/1.25 'Red Hat Text',sans-serif}
+  .sequence {display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative}
+  .participant {position:relative;text-align:center;display:grid;place-items:center;padding:.55rem .1rem;margin:0 2px;background:#21435d;border-radius:5px;font-weight:650;overflow-wrap:anywhere}
+  .participant::after {content:'';position:absolute;top:100%;left:50%;height:calc(11 * 2.65em);border-left:1px dashed #68849c}
+  .message {position:relative;grid-column:1/-1;height:2.65em;display:flex;align-items:center;padding-left:11%;color:var(--tone)}
+  .identity {--tone:#d5c4ff}
+  .aws {--tone:#ffcb86}
+  .google {--tone:#85e2ff}
+  .save {--tone:#86efc1}
+  .message span {background:#0c2135;padding:0 .25em;position:relative;bottom:.15em}
+  i {position:absolute;bottom:.24em;left:10%;width:calc(20% * var(--target));border-top:1.5px solid currentColor}
+  i::before {content:'';position:absolute;right:0;top:-5px;width:7px;height:7px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+  .reply i {transform:rotate(180deg);border-top-style:dashed}
+  i::after {content:'';position:absolute;top:-5px;width:8px;height:8px;border-radius:50%;background:white;box-shadow:0 0 9px currentColor;opacity:0}
+  .registry {margin-top:.65rem;background:#19374f;border:1px solid #39647b;border-radius:9px;padding:.8rem}
+  .entry {display:flex;justify-content:space-between;color:var(--tone);padding-top:.45rem}
+  .controls:not([hidden]) {display:flex;justify-content:flex-end;gap:.8rem;padding-top:.5rem}
+  button {color:#c5e7ff;font:inherit;background:transparent;border:0;text-decoration:underline;cursor:pointer;padding:.4rem}
   figcaption {font-size:.95rem;line-height:1.5;margin-top:.75rem}
   @media (prefers-reduced-motion:no-preference) {
-    :global(html:not([data-motion="off"])) .playing {
-      & i::after {animation:transmit .8s ease-in-out var(--delay) both}
-      & .reply i::after {animation-delay:calc(var(--delay) + .95s)}
-      & .endpoint {animation:glow .8s calc(var(--delay) + .55s)}
-      & .entry {animation:register .55s 9.5s backwards}
-      & .entry.google {animation-delay:10.1s}
-    }
+    .playing i::after {animation:transmit 1s ease-in-out var(--delay) both}
+    .playing .message span {animation:highlight 1s var(--delay)}
+    .playing .entry {animation:register .45s 12s backwards}
+    .playing .entry.google {animation-delay:12.45s}
     .paused *,.paused i::after {animation-play-state:paused!important}
     @keyframes transmit {0%{left:0;opacity:0}15%,85%{opacity:1}100%{left:calc(100% - 8px);opacity:0}}
-    @keyframes glow {50%{color:white;text-shadow:0 0 8px currentColor}}
+    @keyframes highlight {50%{background:#34546d;color:white}}
     @keyframes register {from{opacity:0;transform:translateY(-5px)}}
   }
 </style>

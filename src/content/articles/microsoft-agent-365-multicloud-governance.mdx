@@ -1,9 +1,9 @@
 ---
 title: "Microsoft Agent 365 – How does it govern AI agents across clouds?"
-description: "See how Agent 365 finds agents in AWS and Google Cloud, what activity it can report and where companies still need their own controls."
-summary: "Microsoft Agent 365 gives IT teams a shared inventory of AI agents across connected platforms. It can also show activity and let administrators manage supported agents. The controls available depend on the cloud, the data it provides and the permissions you grant."
+description: "See how Agent 365 finds agents in AWS and Google Cloud, what activity it can report and where organisations still need their own controls."
+summary: "Microsoft Agent 365 gives IT and security teams a shared inventory of AI agents across connected platforms. It can also show activity and let administrators manage supported agents. The controls available depend on the cloud, the data it provides and the permissions you grant."
 date: 2026-12-27
-updated: 2026-12-28
+updated: 2026-12-29
 category: "Enterprise Architecture"
 tags: ["AI Governance", "Microsoft Agent 365", "Multi-cloud"]
 cover: "/images/agent-365-cloud-governance.webp"
@@ -11,28 +11,29 @@ draft: false
 demo: false
 ---
 
+import Term from '../../components/Term.astro';
 import AgentDiscovery from '../../components/AgentDiscovery.astro';
 import AgentGovernance from '../../components/AgentGovernance.astro';
 
 ## What problem does it solve?
 
-Imagine Finance uses an AI agent to look up invoices and answer questions about payment terms. It replaces the original assistant built on Amazon Bedrock in AWS with one built on Vertex AI in Google Cloud. A week later, someone gets an answer based on last year’s payment policy. Is the old assistant still taking questions?
+Imagine Finance uses an <Term label="AI agent" meaning="Software that can decide which tools to use and take actions to complete a task." /> to look up invoices and answer questions about payment terms. It replaces the original assistant built on Amazon Bedrock in AWS with one built on Vertex AI in Google Cloud. A week later, someone gets an answer based on last year’s payment policy. Is the old assistant still taking questions?
 
-Without a shared view, IT has to ask both cloud teams for records. Agent 365 brings those records together in the **agent registry**, a searchable list in the Microsoft 365 admin center. IT can find both assistants there, check for recent activity if reporting is enabled, then investigate the source of the answer.
+Without a shared view, IT has to ask both cloud teams for records. Agent 365 brings those records together in the <Term label="agent registry" meaning="The Microsoft 365 admin center inventory of discovered or registered agents, including their names and source platforms." />, a searchable list in the Microsoft 365 admin center. IT can find both assistants there, check for recent activity if reporting is enabled, then investigate the source of the answer.
 
 ## How does it work?
 
-An administrator selects the AWS accounts, regions and Google Cloud projects to include. Each cloud team sets up trust so the Agent 365 connector can request temporary access. This approach is called **workload identity federation**. Each cloud’s Security Token Service (STS) handles the exchange. Both cloud integrations are in public preview.
+An administrator selects the AWS accounts, regions and Google Cloud projects to include. Each cloud team sets up trust so the <Term label="Agent 365 connector" meaning="The integration that signs in to a source platform and reads the agent records it has permission to access." /> can request temporary access. This approach is called <Term label="workload identity federation" meaning="A trust arrangement that lets software exchange proof of identity from one provider for temporary access to another." />. Each cloud’s <Term label="Security Token Service (STS)" meaning="A cloud service that checks an identity token and issues temporary credentials." /> handles the exchange. Both cloud integrations are in public preview.
 
 <AgentDiscovery />
 
-1. **Sign in.** Microsoft Entra issues a token that identifies the connector. Each cloud checks the token and returns temporary credentials.
-2. **Discover agents.** The connector uses those credentials to call each cloud’s application programming interface (API). It asks for a list of agents, then requests their details. The assistants keep running in their original clouds.
+1. **Sign in.** <Term label="Microsoft Entra" meaning="Microsoft’s identity service. Here it supplies proof of the connector’s identity." /> issues <Term label="a token" meaning="A digital credential that a service can check to verify a caller’s identity or access rights." /> that identifies the connector. Each cloud checks the token and returns temporary credentials.
+2. **Discover agents.** The connector uses those credentials to call each cloud’s <Term label="application programming interface (API)" meaning="A defined way for one application to request data or actions from another." />. It asks for a list of agents, then requests their details. The assistants keep running in their original clouds.
 3. **Update the registry.** The first sync starts automatically. Scheduled or manual syncs add new agents and update existing entries.
 
 ## How secure is the connection?
 
-Federation lets the connector sign in without storing a long-lived cloud key. HTTPS uses Transport Layer Security (TLS) to encrypt requests and responses in transit. The permissions assigned in each cloud determine what the connector can read or change.
+Federation lets the connector sign in without storing a long-lived cloud key. HTTPS uses <Term label="Transport Layer Security (TLS)" meaning="The protocol that protects data travelling over HTTPS from interception and tampering." /> to encrypt requests and responses in transit. The permissions assigned in each cloud determine what the connector can read or change.
 
 | Capability | Amazon Bedrock | Google Vertex AI |
 | --- | --- | --- |
@@ -40,9 +41,9 @@ Federation lets the connector sign in without storing a long-lived cloud key. HT
 | Discovery | ListAgents and GetAgent for classic agents | List and get operations on Vertex AI Agent Engine |
 | Activity reporting | Requires a stored AWS access key and tracing or logging | Can use federation to query Cloud Trace data exported to BigQuery |
 
-For Finance, that last row matters. The keyless AWS connection in the diagram can find the pilot. To see its session counts, the team must also configure logging and a connection with stored credentials. Microsoft encrypts stored credentials, and the company manages key rotation.
+For Finance, that last row matters. The keyless AWS connection in the diagram can find the pilot. To see its session counts, the team must also configure logging and a connection with stored credentials. Microsoft encrypts stored credentials, and the organisation manages key rotation.
 
-## Where would a company use it?
+## How can teams use the inventory?
 
 Suppose both teams have enabled activity reporting. Here’s what IT might see after a week.
 
@@ -56,11 +57,19 @@ IT can also use these records during routine reviews and investigations.
 - **Operations.** Use reported errors and session counts to identify which service to investigate when users report failures.
 - **Lifecycle management.** Once Finance confirms the pilot can go, an administrator with explicit delete permission can remove a supported Bedrock agent from Agent 365. That also deletes it in AWS.
 
-## What are the limits?
+## Which platforms does Agent 365 cover?
+
+- **Microsoft platforms.** Copilot Studio and Microsoft Foundry offer built-in integration for supported scenarios.
+- **Other clouds and services.** Microsoft lists preview connectors for Amazon Bedrock, Google Vertex AI Agent Engine, Gemini Enterprise, Claude Managed Agents, OpenAI saved agents, Databricks, Salesforce Agentforce, ServiceNow, UiPath, Snowflake Cortex, Oracle Generative AI Agents and SAP Agent Gateway. Each connector covers specific agent types. For example, connecting an AWS account does not inventory every application on its virtual machines.
+- **Developer machines.** <Term label="Microsoft Defender for Endpoint" meaning="Microsoft’s device security service, which can report recognised agent software on enrolled devices." /> can discover known apps such as Claude Code on supported, enrolled Windows and macOS devices. Coverage varies by app and operating system. Microsoft lists Ollama Desktop on macOS. Detecting the app tells you little about which models a developer has downloaded or run.
+
+## Where are the gaps?
+
+**Self-hosted agents and models.** Imagine an internal assistant running on <Term label="Kubernetes" meaning="Software for deploying and managing applications packaged in containers." /> that calls a <Term label="large language model (LLM)" meaning="A model that processes and generates language. Several different assistants can use the same model." /> in your data centre. Microsoft’s connector list provides no general scan for that setup. Developers can evaluate the <Term label="Agent 365 SDK" meaning="A software development kit for adding Agent 365 features to an agent you build." /> for the assistant. Keep a separate inventory of model versions, <Term label="inference endpoints" meaning="Network addresses where applications send requests to a running model." /> and servers. An entry for the assistant alone cannot tell you which model served a request.
 
 **Coverage depends on scope.** An agent can be missing if its account falls outside the connection or the connector lacks access. Before relying on a report, check the last successful sync and confirm that activity collection is working.
 
-**Business rules still need an enforcement point.** Microsoft offers network controls for supported Bedrock agents through Global Secure Access in private preview. Its connected-platform guide lists no equivalent runtime control for Vertex AI. Even when an assistant can reach the invoice service, that service must still decide whether it may read an invoice or change a payment date.
+**Business rules still need an enforcement point.** Microsoft offers network controls for supported Bedrock agents through <Term label="Global Secure Access" meaning="Microsoft’s network access service for applying traffic policies." /> in private preview. Its connected-platform guide lists no equivalent runtime control for Vertex AI. Even when an assistant can reach the invoice service, that service must still decide whether it may read an invoice or change a payment date.
 
 ## My take
 
@@ -70,6 +79,8 @@ If the aim is to prevent unauthorised changes, I’d also test a denied update a
 
 ## References
 
+- [Microsoft Learn — Built-in and custom agent integrations](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/choose-integration-option)
+- [Microsoft Learn — Local agent support by app and operating system](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-local)
 - [Microsoft Learn — Supported platforms, synchronisation and management actions](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms)
 - [Microsoft Learn — Amazon Bedrock APIs, roles and authentication](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms-amazon-bedrock)
 - [Microsoft Learn — Vertex AI permissions and workload identity federation](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms-google-vertex-ai)
