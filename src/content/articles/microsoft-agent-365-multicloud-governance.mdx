@@ -12,6 +12,7 @@ demo: false
 ---
 
 import Term from '../../components/Term.astro';
+import AgentCoverage from '../../components/AgentCoverage.astro';
 import AgentDiscovery from '../../components/AgentDiscovery.astro';
 import AgentGovernance from '../../components/AgentGovernance.astro';
 
@@ -57,28 +58,32 @@ IT can also use these records during routine reviews and investigations.
 - **Operations.** Use reported errors and session counts to identify which service to investigate when users report failures.
 - **Lifecycle management.** Once Finance confirms the pilot can go, an administrator with explicit delete permission can remove a supported Bedrock agent from Agent 365. That also deletes it in AWS.
 
-## Which platforms does Agent 365 cover?
+## Agent 365 coverage matrix
 
-- **Microsoft platforms.** Copilot Studio and Microsoft Foundry offer built-in integration for supported scenarios.
-- **Other clouds and services.** Microsoft lists preview connectors for Amazon Bedrock, Google Vertex AI Agent Engine, Gemini Enterprise, Claude Managed Agents, OpenAI saved agents, Databricks, Salesforce Agentforce, ServiceNow, UiPath, Snowflake Cortex, Oracle Generative AI Agents and SAP Agent Gateway. Each connector covers specific agent types. For example, connecting an AWS account does not inventory every application on its virtual machines.
-- **Developer machines.** <Term label="Microsoft Defender for Endpoint" meaning="Microsoft’s device security service, which can report recognised agent software on enrolled devices." /> can discover known apps such as Claude Code on supported, enrolled Windows and macOS devices. Coverage varies by app and operating system. Microsoft lists Ollama Desktop on macOS. Detecting the app tells you little about which models a developer has downloaded or run.
+**Discover** means the agent appears in the registry. **Monitor** means the team can see evidence of activity. **Enforce** identifies where an action can be stopped. Some controls require another Microsoft product or the service that receives the request.
+
+<AgentCoverage />
+
+Microsoft also offers built-in integration for supported Microsoft Foundry scenarios. Other preview connectors include Gemini Enterprise, Claude Managed Agents, OpenAI saved agents, Databricks, Salesforce Agentforce, ServiceNow, UiPath, Snowflake Cortex, Oracle Generative AI Agents and SAP Agent Gateway.
 
 ## Where are the gaps?
 
-**Self-hosted agents and models.** Imagine an internal assistant running on <Term label="Kubernetes" meaning="Software for deploying and managing applications packaged in containers." /> that calls a <Term label="large language model (LLM)" meaning="A model that processes and generates language. Several different assistants can use the same model." /> in your data centre. Microsoft’s connector list provides no general scan for that setup. Developers can evaluate the <Term label="Agent 365 SDK" meaning="A software development kit for adding Agent 365 features to an agent you build." /> for the assistant. Keep a separate inventory of model versions, <Term label="inference endpoints" meaning="Network addresses where applications send requests to a running model." /> and servers. An entry for the assistant alone cannot tell you which model served a request.
-
-**Coverage depends on scope.** An agent can be missing if its account falls outside the connection or the connector lacks access. Before relying on a report, check the last successful sync and confirm that activity collection is working.
-
-**Business rules still need an enforcement point.** Microsoft offers network controls for supported Bedrock agents through <Term label="Global Secure Access" meaning="Microsoft’s network access service for applying traffic policies." /> in private preview. Its connected-platform guide lists no equivalent runtime control for Vertex AI. Even when an assistant can reach the invoice service, that service must still decide whether it may read an invoice or change a payment date.
+- **Developer devices.** <Term label="Microsoft Defender for Endpoint" meaning="Microsoft’s device security service, which can report recognised agent software on enrolled devices." /> can recognise Ollama Desktop on a supported Mac. Detecting the app tells you little about which models a developer ran. Network visibility through <Term label="Global Secure Access" meaning="Microsoft’s network access service for applying traffic policies." /> requires separate configuration.
+- **Private infrastructure.** An assistant on <Term label="Kubernetes" meaning="Software for deploying and managing applications packaged in containers." /> might call a <Term label="large language model (LLM)" meaning="A model that processes and generates language. Several different assistants can use the same model." /> in your data centre. The <Term label="Agent 365 SDK" meaning="A software development kit for adding Agent 365 features to an agent you build." /> can help integrate the assistant. Track model versions and <Term label="inference endpoints" meaning="Network addresses where applications send requests to a running model." /> separately so you can trace an answer back to the model that served it.
 
 ## My take
 
-I’d pilot Agent 365 if teams regularly have to reconcile separate cloud inventories. Start with read-only discovery in one AWS account and one Google Cloud project. Compare the registry with both cloud consoles, deploy a test agent and check that it appears after the next sync.
+I’d use Agent 365 as the starting point for an agent review. For a mixed environment, I’d ask each platform owner to demonstrate three things with one test agent.
 
-If the aim is to prevent unauthorised changes, I’d also test a denied update against the invoice service. That gives the team evidence for two distinct questions. Can we find every agent in scope? Can we stop each one from taking an action it shouldn’t?
+1. **Find it.** Compare the registry with the cloud console, device inventory or deployment records. Record what the registry misses.
+2. **Trace it.** Run a test request and locate the event. For a private model, check whether the serving logs identify the model version.
+3. **Stop it.** Ask the read-only finance assistant to change a payment date. Verify the invoice service rejects the update, preserves the date and records the denial.
+
+I’d expand the rollout where the registry saves teams manual reconciliation. For every gap, I’d name the team that owns the missing evidence or control before relying on the report for an audit.
 
 ## References
 
+- [Microsoft Learn — Copilot Studio registry and administrative controls](https://learn.microsoft.com/en-us/microsoft-agent-365/builder/agent-registry)
 - [Microsoft Learn — Built-in and custom agent integrations](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/choose-integration-option)
 - [Microsoft Learn — Local agent support by app and operating system](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-local)
 - [Microsoft Learn — Supported platforms, synchronisation and management actions](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms)

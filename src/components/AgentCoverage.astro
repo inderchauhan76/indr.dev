@@ -1,0 +1,80 @@
+---
+const capabilities = ['Discover', 'Monitor', 'Enforce'];
+const environments = [
+  {
+    name: 'Microsoft Copilot Studio',
+    discover: 'Agents appear in the registry when created.',
+    monitor: 'Review agent status and available usage data.',
+    enforce: 'Administrators can block supported agents.',
+  },
+  {
+    name: 'AWS · Amazon Bedrock',
+    discover: 'Sync supported agents in selected accounts and regions.',
+    monitor: 'Session and error data require a stored AWS key and logging.',
+    enforce: 'Network policies via Global Secure Access for supported agents (private preview).',
+  },
+  {
+    name: 'Google Cloud · Vertex AI',
+    discover: 'Sync Agent Engine agents in connected projects.',
+    monitor: 'Read traces exported to BigQuery with the required roles.',
+    enforce: 'No equivalent runtime control through this connector. Apply policy in Google Cloud and the target service.',
+  },
+  {
+    name: 'Other connected platforms',
+    discover: 'Only the agent types each connector supports.',
+    monitor: 'Varies. OpenAI supports activity reporting. ServiceNow and SAP currently lack it.',
+    enforce: 'Some connectors allow administrative actions. Check the source platform for runtime controls.',
+  },
+  {
+    name: 'Self-hosted agents',
+    discover: 'Custom agents need an integration. No general scan of servers or clusters.',
+    monitor: 'Instrument the application to send activity and errors.',
+    enforce: 'Apply permissions at the application, gateway and services it calls.',
+  },
+  {
+    name: 'Developer machines',
+    discover: 'Defender detects known apps on enrolled Windows and macOS devices.',
+    monitor: 'Device and app usage signals vary. Traffic details require Global Secure Access.',
+    enforce: 'Intune can block supported apps on enrolled Windows devices. Network restrictions are in preview.',
+  },
+  {
+    name: 'Private LLMs in a data centre',
+    discover: 'No general model or version inventory through Agent 365.',
+    monitor: 'Use model server logs and inference metrics.',
+    enforce: 'Control access at the model gateway or inference server.',
+  },
+];
+---
+<table class="coverage" aria-label="Agent 365 coverage by environment">
+  <thead>
+    <tr>
+      <th scope="col">Environment</th>
+      {capabilities.map(label => <th scope="col">{label}</th>)}
+    </tr>
+  </thead>
+  <tbody>
+    {environments.map(({name, discover, monitor, enforce}) => (
+      <tr>
+        <th scope="row">{name}</th>
+        {[discover, monitor, enforce].map((detail, index) => (
+          <td><span aria-hidden="true">{capabilities[index]}</span>{detail}</td>
+        ))}
+      </tr>
+    ))}
+  </tbody>
+</table>
+<style>
+  table.coverage {table-layout:fixed; margin:1.5rem 0; font-size:.92rem; line-height:1.45}
+  .coverage th, .coverage td {padding:.8rem .55rem; overflow-wrap:anywhere}
+  .coverage th {font-weight:700}
+  .coverage thead {background:var(--panel)}
+  .coverage span {display:none}
+  @media (max-width: 720px) {
+    .coverage thead {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+    .coverage tbody, .coverage tr, .coverage th {display:block}
+    .coverage tr {margin-bottom:1rem}
+    .coverage th {background:var(--panel)}
+    .coverage td {display:grid; grid-template-columns:5rem 1fr; gap:.4rem}
+    .coverage span {display:inline; font-weight:600}
+  }
+</style>
