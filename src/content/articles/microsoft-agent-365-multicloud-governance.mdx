@@ -1,7 +1,7 @@
 ---
-title: "What Microsoft Agent 365 can govern across clouds"
-description: "Two finance assistants can see the same invoice. Follow a payment-date change to see what Agent 365 tracks and where write access is enforced."
-summary: "Microsoft Agent 365 gives an administrator one place to find supported AI agents running in different clouds. To see how far that control extends, consider a finance assistant that can look up an invoice and is then asked to change its payment date."
+title: "How Microsoft Agent 365 helps you find AI agents across clouds"
+description: "Finance replaced its invoice assistant. Is anyone still using the old one? Here’s how an administrator can check across AWS and Google Cloud."
+summary: "Microsoft Agent 365 lets IT teams see AI assistants from connected cloud platforms in one place. With activity reporting enabled, they can also check which assistants are still active."
 date: 2026-12-27
 updated: 2026-12-28
 category: "Enterprise Architecture"
@@ -13,29 +13,33 @@ demo: false
 
 import AgentGovernance from '../../components/AgentGovernance.astro';
 
-## The problem
+## Did we actually retire the old assistant?
 
-Imagine finance has two assistants. One runs on Amazon Bedrock in AWS, the other on Vertex AI in Google Cloud. Both use the same invoice service to answer “When is this bill due?” Finance reserves changes to payment dates for a separate approvals workflow.
+Imagine Finance tested an invoice assistant on Amazon Bedrock in AWS. Six months later, the team launched its replacement on Google Cloud’s Vertex AI. The new assistant points to the current payment policy. The pilot still uses last year’s rules.
 
-Now someone asks either assistant to push the date back a week. The assistant already knows which invoice to open. What stops it from saving the change?
+Someone gets an outdated answer. Could staff still be using the pilot?
 
-## How it works
+Checking the new assistant’s logs tells IT what happened in Google Cloud. To find out whether the pilot is still active, IT also needs the AWS team’s records. Across dozens of teams, even working out where to look takes time.
 
-**Finding the assistant.** An administrator connects each supported cloud environment to Agent 365. Microsoft periodically reads agent details into a shared inventory. The assistants keep running in their original clouds. With activity collection configured, an administrator can also review the events each platform makes available. The connected-platform integrations are in public preview.
+## How Agent 365 helps
+
+An administrator connects the relevant AWS accounts and Google Cloud projects to Agent 365 in the Microsoft 365 admin center. Each cloud team grants access to its agent records and configures activity reporting. These integrations are in public preview.
+
+Agent 365 periodically checks those environments and adds supported assistants to a shared list called the **agent registry**. The assistants keep running in their own clouds. Here’s what the administrator might find after a sync.
 
 <AgentGovernance />
 
-**Checking the request.** In this design, the invoice service exposes an API, the entry point both assistants use to read or change an invoice. When a request arrives, the API verifies the caller’s credentials and looks up its permissions. The tracking identifier assigned by Microsoft Entra during discovery helps Microsoft recognise the agent across its security products. The credential presented to the invoice service identifies who is asking to act.
+**What does that tell us?** The pilot is still active. A session can start when someone asks a question or when an automated task runs. IT now knows where to investigate. The AWS team can check what triggered those sessions and whether the pilot produced the outdated answer.
 
-**Applying the finance rule.** Looking up the due date succeeds because the assistant has read access. Changing it requires write access, so the API rejects the update before saving it and records who requested it. A legitimate change goes through the approvals workflow, which has its own write permission. That decision happens when the request arrives, even if the next Agent 365 inventory sync is hours away.
-
-Could Microsoft block a request earlier? Its private-preview network controls can restrict which destinations a supported Bedrock agent reaches. Microsoft lists that capability as unavailable for other third-party platforms. Both assistants still need to reach the invoice service for lookups, so the service needs a way to distinguish reading a date from changing it.
+**Can IT retire it from Agent 365?** For supported Bedrock agents, an administrator can delete the agent from the registry if the AWS team has granted that specific permission. That action also deletes the agent in AWS. With a read-only connection, the AWS team handles retirement.
 
 ## My take
 
-I’d use Agent 365 to answer “Which assistants do we operate?” For “Can either move a payment date?”, I’d ask for a test against the invoice service. Read the same test invoice from both clouds, attempt the change from each, then verify the date and the two denial records. Finally, run an approved change. Finance needs evidence that its ordinary work can still go through.
+I’d use Agent 365 during every handover between an old assistant and its replacement. Before retiring the pilot, I’d check which teams still depend on it, redirect their links and confirm that new requests reach the replacement.
+
+I’d also check when each connection last synced and whether activity reporting was working. An empty activity report can mean the data never arrived. That’s a risky basis for switching off a service.
 
 ## References
 
-- [Microsoft Learn — How connected platforms sync agents and collect activity](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms)
-- [Microsoft Learn — What a discovered agent identifier enables, including platform-specific runtime controls](https://learn.microsoft.com/en-us/entra/agent-id/discovered-agents)
+- [Microsoft Learn — Connecting platforms, syncing agents and managing permissions](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms)
+- [Microsoft Learn — Monitoring activity from third-party agents](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/third-party-agent-observability)
