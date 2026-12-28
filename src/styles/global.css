@@ -3026,3 +3026,28 @@ html[data-motion='off'] .initialisation {
 html[data-motion='off'] .beta-eyes {
   transform: none !important;
 }
+
+@font-face {
+  font-family: 'Red Hat Display';
+  src: url('/fonts/red-hat-display.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Red Hat Text';
+  src: url('/fonts/red-hat-text.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+.article-header, .article-body { font-family: 'Red Hat Text', sans-serif; }
+.article-header h1, .article-body .prose :is(h2,h3) {
+  font-family: 'Red Hat Display', sans-serif;
+  letter-spacing: -.025em;
+  line-height: 1.12;
+}
+.article-header h1 { max-width: 23ch; text-wrap: balance; }
+.article-body .prose :is(p,li) { max-width: 68ch; line-height: 1.65; }
+.article-body .prose h2 { margin-block-start: 1.65em; }
+@media (prefers-reduced-motion: reduce) {
+  .architecture :is(.flow-trace,.node-active) { animation: none; }
+}

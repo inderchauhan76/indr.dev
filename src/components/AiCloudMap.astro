@@ -1,0 +1,26 @@
+---
+import { Monitor, ShieldCheck, Database, Cpu, Cloud } from 'lucide-react';
+---
+<figure class="system-map">
+  <svg viewBox="0 0 490 258" role="img" aria-label="A client calls the application gateway. Inside the cloud boundary the gateway checks identity, reads permitted documents, and sends selected passages to managed inference.">
+    <defs><marker id="map-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
+    <rect x="121" y="14" width="357" height="230" rx="16" fill="none" stroke="currentColor" opacity=".55" stroke-dasharray="5 4"/>
+    <Cloud x="140" y="25" width="25" height="25"/><text x="174" y="43">Application cloud</text>
+    <g fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#map-arrow)">
+      <path d="M70 133H172"/><path d="M218 133H266V89H348"/><path d="M218 139H266V192H348"/>
+    </g>
+    <Monitor x="23" y="112" width="42" height="42"/><ShieldCheck x="176" y="110" width="44" height="44"/>
+    <Database x="355" y="66" width="44" height="44"/><Cpu x="355" y="170" width="44" height="44"/>
+    <text x="44" y="178" text-anchor="middle">Client</text><text x="198" y="178" text-anchor="middle">Gateway</text>
+    <text x="377" y="132" text-anchor="middle">Document store</text><text x="377" y="233" text-anchor="middle">Inference</text>
+    <text x="275" y="80" class="edge">1 · retrieve</text><text x="275" y="181" class="edge">2 · invoke</text>
+  </svg>
+  <figcaption>The gateway carries the caller’s permissions into retrieval. Only selected passages cross into inference.</figcaption>
+</figure>
+<style>
+  .system-map {margin:1.5rem 0;color:var(--text)}
+  svg {display:block;width:100%;height:auto;background:var(--panel);border-radius:12px}
+  text {fill:currentColor;font-size:15px;font-weight:600}
+  .edge {font-size:12px;font-weight:400}
+  figcaption {margin-top:.65rem;color:var(--muted);font-size:.92rem}
+</style>

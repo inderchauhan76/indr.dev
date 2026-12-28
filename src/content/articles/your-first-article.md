@@ -1,29 +1,25 @@
 ---
 title: "Your first technical article"
-description: "A draft template for your first article. Replace this with your own title and summary."
+description: "Name the architecture question and the decision the reader can make."
+summary: "Open with one concrete scenario and your answer in two sentences."
 date: 2026-12-04
-tags: ["Notes"]
+tags: ["Architecture"]
+cover: "/images/ai-systems.webp" # Replace with artwork showing this post’s specific subject.
 draft: true
 ---
 
-This is a draft template in your repository. It is excluded from the website, RSS feed, and sitemap, but remains visible to anyone who can read the repository. Replace its contents and set `draft: false` when you are ready to publish.
+## Where the decision happens
 
-## Start with the problem
+Place the architecture figure here. Show the actors, cloud or trust boundary, services and named data paths. Caption the decision readers should notice.
 
-Explain what you were trying to achieve and give your reader enough context to follow along.
+- **Entry point** — identify the caller and the policy check.
+- **Data path** — show which service reads or writes what.
+- **Failure** — explain what the caller sees when a dependency fails.
 
-## Show the solution
+## Follow one request
 
-Use fenced code blocks with a language name for syntax highlighting:
+Use a short trace or animation when order, latency or state changes explain the result. Include a static caption. For interactive Astro or React components, save the post as MDX.
 
-```typescript
-function greet(name: string): string {
-  return `Hello, ${name}!`;
-}
+## What to take away
 
-console.log(greet('world'));
-```
-
-## Share what you learned
-
-Explain the tradeoffs, link to relevant documentation, and leave the reader with a useful takeaway.
+Close with the practical decision and link its source. Trim bullets that repeat the diagram.
