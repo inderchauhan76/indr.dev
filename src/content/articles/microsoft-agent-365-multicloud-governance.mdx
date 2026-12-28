@@ -11,6 +11,7 @@ draft: false
 demo: false
 ---
 
+import AgentDiscovery from '../../components/AgentDiscovery.astro';
 import AgentGovernance from '../../components/AgentGovernance.astro';
 
 ## Why would a company use it?
@@ -33,7 +34,9 @@ An agent outside that scope, or one the connector lacks permission to read, can 
 
 ## How does the connector sign in securely?
 
-Microsoft recommends **workload identity federation**. The cloud administrator configures AWS or Google Cloud to trust a specific Microsoft Entra identity for the connector. Entra issues a short-lived token that proves which application is asking for access. The two clouds handle it slightly differently.
+Microsoft recommends **workload identity federation**. The cloud administrator configures AWS or Google Cloud to trust a specific Microsoft Entra identity for the connector. Entra issues a short-lived token that proves which application is asking for access. Each cloud uses its own Security Token Service (STS) to exchange that token for temporary access. Here’s how two invoice assistants appear in the registry.
+
+<AgentDiscovery />
 
 - **AWS** validates the token through OpenID Connect (OIDC). AWS Security Token Service exchanges it for temporary credentials using `AssumeRoleWithWebIdentity`. The assigned AWS role determines which API calls are allowed.
 - **Google Cloud** validates the token through an OIDC provider in a workload identity pool. Google’s Security Token Service returns a short-lived access token. The roles granted to the federated identity determine which resources it can read.
