@@ -103,3 +103,7 @@ The interactive lab is educational: it does not run a real LLM, connect to a ban
 The homepage and writing archive share an image-led card layout with square corners, a left sidebar for recent posts and topic filters, and a search banner. Mobile navigation collapses into Browse the blog. The typography uses Arial/Helvetica for a clean sans-serif appearance similar to the supplied Cisco reference; Cisco proprietary fonts are not bundled. Dark mode, article content, Pagefind search, and the interactive lab remain available.
 
 Optional article frontmatter `cover: /images/example.webp` chooses a dedicated image. Category defaults and generated artwork details are documented in `docs/editorial-artwork.md`.
+
+### Reader review before publishing
+
+Read the draft in order as someone encountering the topic for the first time. For each paragraph, identify the question it answers and the next question it raises. Define unfamiliar terms where they first matter, follow one example through to its outcome, and distinguish documented product behaviour from the proposed design. Check the diagram against the prose with motion enabled and disabled. Rework any passage that asks the reader to infer who acts, why, or what happens next. Keep details that answer those questions and cut repetition. Article length follows the explanation.

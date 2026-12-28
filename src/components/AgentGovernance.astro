@@ -6,7 +6,7 @@ const platforms = [
 ];
 ---
 <figure class="governance">
-  <svg viewBox="0 0 448 300" role="img" aria-label="Amazon Bedrock and Vertex AI agents sync inventory to Agent 365. Each calls the invoice API with its own workload credentials. The API checks permission before accepting a write.">
+  <svg viewBox="0 0 448 326" role="img" aria-label="Amazon Bedrock and Vertex AI agents sync inventory to Agent 365. Each calls the invoice API with its own workload credentials. The API checks permission before accepting a write.">
     <defs>
       <marker id="sync-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8z" fill="#70d9ed"/></marker>
       <marker id="call-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8z" fill="#ffc578"/></marker>
@@ -15,6 +15,8 @@ const platforms = [
     {platforms.map(({x,cloud,agent,identity}) => (
       <g>
         <path class="sync" d={`M${x} 102V62H${x < 224 ? 185 : 263}V43`} marker-end="url(#sync-head)"/>
+        <circle class="signal inventory" r="4" fill="#70d9ed" style={`offset-path:path('M${x} 102V62H${x < 224 ? 185 : 263}V43')`}/>
+        <circle class="signal update" r="5" fill="#ffc578" style={`offset-path:path('M${x} 193V241H${x < 224 ? 205 : 243}')`}/>
         <Cloud x={x-21} y="99" width="42" height="42"/>
         <text x={x} y="160" text-anchor="middle">{cloud}</text>
         <text class="small" x={x} y="181" text-anchor="middle">{agent}</text>
@@ -25,16 +27,9 @@ const platforms = [
     <text class="small" x="224" y="88" text-anchor="middle">Inventory sync</text>
     <ShieldCheck x="205" y="222" width="38" height="38"/>
     <text x="224" y="282" text-anchor="middle">Invoice API · permission check</text>
-    <circle class="packet" r="6" fill="#ffc578" visibility="hidden">
-      <animateMotion begin="indefinite" dur="1.4s" fill="freeze" />
-    </circle>
+    <text class="small verdict" x="224" y="308" text-anchor="middle">Read allowed · Date change denied</text>
   </svg>
-  <figcaption>Inventory flows up to Microsoft. Tool calls flow down to the invoice API. Select a cloud to trace a read-only agent’s attempted write.</figcaption>
-  <div class="trace-actions" hidden>
-    <button type="button" data-cloud="AWS">Trace AWS</button>
-    <button type="button" data-cloud="Google Cloud">Trace Google Cloud</button>
-  </div>
-  <p class="decision" role="status">Policy outcome · A read-only agent can view the invoice. An update is denied.</p>
+  <figcaption>The dashed paths show agent details reaching Microsoft. The solid paths show each assistant asking the invoice service to change a date. Only the invoice service decides whether to save it in this example.</figcaption>
 </figure>
 <style>
   .governance {margin:1.5rem 0}
@@ -45,35 +40,21 @@ const platforms = [
   .sync {stroke:#70d9ed;stroke-dasharray:5 4}
   .call {stroke:#ffc578}
   figcaption {font-size:.95rem;margin:.75rem 0}
-  .trace-actions:not([hidden]) {display:flex;gap:.6rem;flex-wrap:wrap}
-  button {font:inherit;font-weight:600;border:1px solid var(--line);color:var(--text);background:var(--panel);border-radius:.4rem;padding:.4rem .85rem;cursor:pointer}
-  .decision {min-height:2.8em;margin:.6rem 0;color:var(--text)}
+  .verdict {fill:#ffc578}
+  .signal {opacity:0;offset-anchor:center}
+  @media (prefers-reduced-motion:no-preference) {
+    :global(html:not([data-motion="off"])) .playing .signal {animation:travel 1.45s linear both}
+    :global(html:not([data-motion="off"])) .playing .update {animation-delay:1.7s}
+    @keyframes travel {0%{opacity:0;offset-distance:0%} 10%,85%{opacity:1} 100%{opacity:0;offset-distance:100%}}
+  }
 </style>
 <script>
-  for (const figure of document.querySelectorAll<HTMLElement>('.governance')) {
-    const controls = figure.querySelector<HTMLElement>('.trace-actions')!;
-    const status = figure.querySelector<HTMLElement>('.decision')!;
-    const motion = figure.querySelector<SVGAnimateMotionElement>('animateMotion')!;
-    const packet = figure.querySelector<SVGCircleElement>('.packet')!;
-    let timer: ReturnType<typeof setTimeout>;
-    controls.hidden = false;
-    controls.addEventListener('click', (event) => {
-      const cloud = (event.target as HTMLElement).closest('button')?.dataset.cloud;
-      if (!cloud) return;
-      clearTimeout(timer);
-      const finish = () => {
-        packet.setAttribute('visibility','hidden');
-        status.textContent = cloud + ' · Write denied by the invoice API. The invoice is unchanged.';
-      };
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches || typeof motion.beginElement !== 'function') {
-        finish();
-        return;
-      }
-      motion.setAttribute('path', cloud === 'AWS' ? 'M108 193V241H205' : 'M340 193V241H243');
-      packet.setAttribute('visibility','visible');
-      motion.beginElement();
-      status.textContent = cloud + ' · Requesting an invoice update with read-only credentials…';
-      timer = setTimeout(finish, 1450);
-    });
-  }
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('playing');
+      observer.unobserve(entry.target);
+    }
+  });
+  document.querySelectorAll('.governance').forEach(figure => observer.observe(figure));
 </script>

@@ -1,7 +1,7 @@
 ---
 title: "What Microsoft Agent 365 can govern across clouds"
-description: "Follow an invoice update from a cloud agent to the API that decides whether it can write."
-summary: "Microsoft Agent 365 shows which agents run across AWS and Google Cloud. Follow an invoice update to see where the decision to allow a write actually happens."
+description: "Two finance assistants can see the same invoice. Follow a payment-date change to see what Agent 365 tracks and where write access is enforced."
+summary: "Microsoft Agent 365 gives an administrator one place to find supported AI agents running in different clouds. To see how far that control extends, consider a finance assistant that can look up an invoice and is then asked to change its payment date."
 date: 2026-12-27
 updated: 2026-12-28
 category: "Enterprise Architecture"
@@ -15,21 +15,27 @@ import AgentGovernance from '../../components/AgentGovernance.astro';
 
 ## The problem
 
-Finance wants assistants in both clouds to read invoices. Only an approved workflow may change them. An inventory can tell the team which assistants exist. Who stops one from writing?
+Imagine finance has two assistants. One runs on Amazon Bedrock in AWS, the other on Vertex AI in Google Cloud. Both use the same invoice service to answer “When is this bill due?” Finance reserves changes to payment dates for a separate approvals workflow.
+
+Now someone asks either assistant to push the date back a week. The assistant already knows which invoice to open. What stops it from saving the change?
 
 ## How it works
 
+**Finding the assistant.** An administrator connects each supported cloud environment to Agent 365. Microsoft periodically reads agent details into a shared inventory. The assistants keep running in their original clouds. With activity collection configured, an administrator can also review the events each platform makes available. The connected-platform integrations are in public preview.
+
 <AgentGovernance />
 
-- **Discover.** Agent 365 syncs supported agents from Bedrock and Vertex AI into a shared registry. Both connectors are in public preview.
-- **Identify.** Entra can assign a discovery identifier. The invoice API still authenticates the workload using credentials it trusts.
-- **Decide.** In this example, the API checks write permission before changing the invoice and logs the request ID with its decision.
+**Checking the request.** In this design, the invoice service exposes an API, the entry point both assistants use to read or change an invoice. When a request arrives, the API verifies the caller’s credentials and looks up its permissions. The tracking identifier assigned by Microsoft Entra during discovery helps Microsoft recognise the agent across its security products. The credential presented to the invoice service identifies who is asking to act.
+
+**Applying the finance rule.** Looking up the due date succeeds because the assistant has read access. Changing it requires write access, so the API rejects the update before saving it and records who requested it. A legitimate change goes through the approvals workflow, which has its own write permission. That decision happens when the request arrives, even if the next Agent 365 inventory sync is hours away.
+
+Could Microsoft block a request earlier? Its private-preview network controls can restrict which destinations a supported Bedrock agent reaches. Microsoft lists that capability as unavailable for other third-party platforms. Both assistants still need to reach the invoice service for lookups, so the service needs a way to distinguish reading a date from changing it.
 
 ## My take
 
-I’d start with one acceptance test. Give each assistant read access, ask each to change an invoice, then check the invoice and both audit records. That tells me whether the same finance rule holds in both clouds.
+I’d use Agent 365 to answer “Which assistants do we operate?” For “Can either move a payment date?”, I’d ask for a test against the invoice service. Read the same test invoice from both clouds, attempt the change from each, then verify the date and the two denial records. Finally, run an approved change. Finance needs evidence that its ordinary work can still go through.
 
 ## References
 
-- [Microsoft Learn — Connected platforms, permissions and preview coverage](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms)
-- [Microsoft Learn — Agent identifiers and supported runtime controls](https://learn.microsoft.com/en-us/entra/agent-id/discovered-agents)
+- [Microsoft Learn — How connected platforms sync agents and collect activity](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms)
+- [Microsoft Learn — What a discovered agent identifier enables, including platform-specific runtime controls](https://learn.microsoft.com/en-us/entra/agent-id/discovered-agents)
