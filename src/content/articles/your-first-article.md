@@ -8,18 +8,18 @@ cover: "/images/ai-systems.webp" # Replace with artwork showing this post’s sp
 draft: true
 ---
 
-## Where the decision happens
+## The problem
 
-Place the architecture figure here. Show the actors, cloud or trust boundary, services and named data paths. Caption the decision readers should notice.
+Describe who needs to make a decision, what can go wrong, and why it matters in two sentences.
 
-- **Entry point** — identify the caller and the policy check.
-- **Data path** — show which service reads or writes what.
-- **Failure** — explain what the caller sees when a dependency fails.
+## How it works
 
-## Follow one request
+Show one concrete request crossing a labelled architecture boundary. Animate the decision when timing matters. Give the figure a static caption and use short bullets for details the figure cannot show.
 
-Use a short trace or animation when order, latency or state changes explain the result. Include a static caption. For interactive Astro or React components, save the post as MDX.
+## My take
 
-## What to take away
+State what you would do first and how you would know it worked.
 
-Close with the practical decision and link its source. Trim bullets that repeat the diagram.
+## References
+
+Link the primary sources behind the decision, with descriptive titles.

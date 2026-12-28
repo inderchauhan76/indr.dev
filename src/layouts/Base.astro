@@ -115,7 +115,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <main id="main">
         <slot />
       </main>
-      <footer class="site-footer" data-pagefind-ignore>
+      {(article || ['/', '/writing', '/writing/'].includes(Astro.url.pathname)) ? (
+        <footer class="reading-footer"><a href="/writing/">All articles</a><a href="/about/">About</a></footer>
+      ) : (<footer class="site-footer" data-pagefind-ignore>
         <div class="footer-top">
           <div>
             <a class="brand" href="/">
@@ -156,7 +158,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             </button>
           </div>
         </div>
-      </footer>
+      </footer>)}
     </div>
     <dialog
       id="search-dialog"
@@ -185,3 +187,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <script src="../scripts/beta.ts"></script>
   </body>
 </html>
+
+<style>
+.reading-footer {border-top:1px solid var(--line);padding:1.5rem 0;display:flex;gap:1.5rem;font-size:.9rem;color:var(--muted)}
+</style>

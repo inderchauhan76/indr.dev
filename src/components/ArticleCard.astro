@@ -28,12 +28,6 @@ const cover =
       <a href={`/articles/${entry.id}/`}>{entry.data.title}</a>
     </h3>
     <p class="card-description">{entry.data.description}</p>
-    <div class="card-author">
-      <span class="author-monogram" aria-hidden="true">
-        IC
-      </span>
-      <span>Inder Chauhan</span>
-    </div>
     <div class="meta">
       <time datetime={entry.data.date.toISOString()}>
         {formatDate(entry.data.date)}

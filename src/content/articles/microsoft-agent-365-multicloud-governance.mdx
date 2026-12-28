@@ -1,7 +1,7 @@
 ---
 title: "What Microsoft Agent 365 can govern across clouds"
 description: "Follow an invoice update from a cloud agent to the API that decides whether it can write."
-summary: "A Bedrock agent and a Vertex AI agent can appear in the same Microsoft inventory. When either tries to change an invoice, which component can actually stop the write?"
+summary: "Microsoft Agent 365 shows which agents run across AWS and Google Cloud. Follow an invoice update to see where the decision to allow a write actually happens."
 date: 2026-12-27
 updated: 2026-12-28
 category: "Enterprise Architecture"
@@ -13,20 +13,23 @@ demo: false
 
 import AgentGovernance from '../../components/AgentGovernance.astro';
 
-## One inventory, two runtime paths
+## The problem
 
-Agent 365 periodically discovers supported agents in connected AWS and Google Cloud environments. The agents keep running in their own clouds. With observability configured, Microsoft can also collect the activity each platform exposes. Both connectors are in public preview. [Microsoft’s connected-platform guide](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms)
+Finance wants assistants in both clouds to read invoices. Only an approved workflow may change them. An inventory can tell the team which assistants exist. Who stops one from writing?
+
+## How it works
 
 <AgentGovernance />
 
-## Where I’d enforce the policy
+- **Discover.** Agent 365 syncs supported agents from Bedrock and Vertex AI into a shared registry. Both connectors are in public preview.
+- **Identify.** Entra can assign a discovery identifier. The invoice API still authenticates the workload using credentials it trusts.
+- **Decide.** In this example, the API checks write permission before changing the invoice and logs the request ID with its decision.
 
-For an invoice assistant, I’d give both agents read access and require an approved workflow for changes. Here’s how I’d check that design:
+## My take
 
-- **Identify the caller.** Link the registry entry to the workload credentials the invoice API accepts. Entra’s discovery identifier helps correlate activity; the agent still needs credentials to sign in. [Microsoft’s Agent ID guide](https://learn.microsoft.com/en-us/entra/agent-id/discovered-agents)
-- **Test the write boundary.** Send one update from each read-only agent. Both requests should be denied before the invoice changes, even between inventory syncs.
-- **Keep the evidence.** Record the caller, invoice ID, policy decision and request ID at the API. Use that request ID to trace a disputed change.
+I’d start with one acceptance test. Give each assistant read access, ask each to change an invoice, then check the invoice and both audit records. That tells me whether the same finance rule holds in both clouds.
 
-Microsoft also documents private-preview network controls for supported Bedrock agents. Check platform coverage separately from the business rule that authorises an invoice update. [Microsoft’s runtime governance matrix](https://learn.microsoft.com/en-us/entra/agent-id/discovered-agents#what-agent-identifiers-enable)
+## References
 
-*The invoice flow is an illustrative design based on Microsoft’s documentation.*
+- [Microsoft Learn — Connected platforms, permissions and preview coverage](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms)
+- [Microsoft Learn — Agent identifiers and supported runtime controls](https://learn.microsoft.com/en-us/entra/agent-id/discovered-agents)
