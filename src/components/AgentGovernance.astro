@@ -1,0 +1,59 @@
+---
+import { Cloud, Radar, ShieldCheck } from 'lucide-react';
+const platforms = [
+  { x: 108, cloud: 'AWS', agent: 'Bedrock agent', identity: 'IAM role' },
+  { x: 340, cloud: 'Google Cloud', agent: 'Vertex AI agent', identity: 'Service account' },
+];
+---
+<figure class="governance">
+  <svg viewBox="0 0 448 300" role="img" aria-label="Amazon Bedrock and Vertex AI agents sync inventory to Agent 365. Each calls the invoice API with its own workload credentials. The API checks permission before accepting a write.">
+    <defs>
+      <marker id="sync-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8z" fill="#70d9ed"/></marker>
+      <marker id="call-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8z" fill="#ffc578"/></marker>
+    </defs>
+    <Radar x="130" y="12" width="25" height="25"/><text x="164" y="32">Agent 365 registry</text>
+    {platforms.map(({x,cloud,agent,identity}) => (
+      <g>
+        <path class="sync" d={`M${x} 102V62H${x < 224 ? 185 : 263}V43`} marker-end="url(#sync-head)"/>
+        <Cloud x={x-21} y="99" width="42" height="42"/>
+        <text x={x} y="160" text-anchor="middle">{cloud}</text>
+        <text class="small" x={x} y="181" text-anchor="middle">{agent}</text>
+        <path class="call" d={`M${x} 193V241H${x < 224 ? 195 : 253}`} marker-end="url(#call-head)"/>
+        <text class="small" x={x+(x < 224 ? 9 : -9)} y="218" text-anchor={x < 224 ? 'start' : 'end'}>{identity}</text>
+      </g>
+    ))}
+    <text class="small" x="224" y="88" text-anchor="middle">Inventory sync</text>
+    <ShieldCheck x="205" y="222" width="38" height="38"/>
+    <text x="224" y="282" text-anchor="middle">Invoice API · permission check</text>
+  </svg>
+  <figcaption>Dashed lines carry discovery data. Solid lines carry tool calls. Both agents must pass the invoice API’s write check.</figcaption>
+  <details>
+    <summary>Trace a denied invoice update</summary>
+    <ol>
+      <li>The Bedrock agent submits an update with its workload credentials.</li>
+      <li>The invoice API resolves the caller’s permissions to read-only.</li>
+      <li>The API denies the write and records the decision. The invoice stays unchanged.</li>
+    </ol>
+  </details>
+</figure>
+<style>
+  .governance {margin:1.5rem 0}
+  svg {display:block;width:100%;max-width:40rem;margin:auto;background:#102236;color:#eff6ff;border-radius:12px}
+  text {fill:currentColor;font:600 18px 'Red Hat Text',sans-serif}
+  text.small {font-size:14px;font-weight:400}
+  .sync,.call {fill:none;stroke-width:2}
+  .sync {stroke:#70d9ed;stroke-dasharray:5 4}
+  .call {stroke:#ffc578}
+  figcaption {font-size:.95rem;margin:.75rem 0}
+  summary {cursor:pointer;font-weight:650;padding:.6rem 0}
+  @media (prefers-reduced-motion:no-preference) {
+    details[open] li {animation:reveal .45s backwards}
+    details[open] li:nth-child(2) {animation-delay:.8s}
+    details[open] li:nth-child(3) {animation-delay:1.6s}
+    figure:has(details[open]) g:first-of-type .call {animation:request .8s linear}
+    figure:has(details[open]) svg > :global(svg:last-of-type) {animation:decision .8s .8s}
+    @keyframes reveal {from{opacity:0;transform:translateY(.35rem)}}
+    @keyframes request {from{stroke-dasharray:180;stroke-dashoffset:180}to{stroke-dasharray:180;stroke-dashoffset:0}}
+    @keyframes decision {50%{color:#ffc578}}
+  }
+</style>

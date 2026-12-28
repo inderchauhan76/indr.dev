@@ -1,185 +1,32 @@
 ---
-title: "Microsoft Agent 365: Does It Solve Multi-Cloud AI Governance, or Just Agent Visibility?"
-description: "Microsoft Agent 365 brings AI agents into a central registry. But visibility and runtime enforcement are different architectural capabilities."
-summary: "A technical assessment of Microsoft Agent 365, its cross-platform integrations, and the distinction between discovering AI agents and independently governing what they do."
+title: "What Microsoft Agent 365 can govern across clouds"
+description: "Follow an invoice update from a cloud agent to the API that decides whether it can write."
+summary: "A Bedrock agent and a Vertex AI agent can appear in the same Microsoft inventory. When either tries to change an invoice, which component can actually stop the write?"
 date: 2026-12-27
+updated: 2026-12-28
 category: "Enterprise Architecture"
-tags: ["AI Governance", "AI Agents", "Microsoft Agent 365", "Multi-cloud", "AI Architecture", "FinOps"]
-cover: "/images/enterprise-systems.webp"
-featured: false
+tags: ["AI Governance", "Microsoft Agent 365", "Multi-cloud"]
+cover: "/images/agent-365-cloud-governance.webp"
 draft: false
 demo: false
 ---
 
-Enterprise AI is becoming increasingly fragmented.
+import AgentGovernance from '../../components/AgentGovernance.astro';
 
-Organisations are deploying agents across Microsoft Copilot Studio, AWS Bedrock, Google Vertex AI, Salesforce Agentforce, Anthropic Claude, OpenAI and numerous other platforms.
+## One inventory, two runtime paths
 
-Each platform has its own identity model, security controls, monitoring capabilities, administrative interfaces and consumption metrics.
+Agent 365 periodically discovers supported agents in connected AWS and Google Cloud environments. The agents keep running in their own clouds. With observability configured, Microsoft can also collect the activity each platform exposes. Both connectors are in public preview. [Microsoft’s connected-platform guide](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms)
 
-Microsoft Agent 365 is an ambitious attempt to bring order to this growing complexity.
+<AgentGovernance />
 
-But an important architectural question remains:
+## Where I’d enforce the policy
 
-**Does centralising AI agent visibility also centralise AI governance?**
+For an invoice assistant, I’d give both agents read access and require an approved workflow for changes. Here’s how I’d check that design:
 
-## Microsoft's ambition: an enterprise AI control plane
+- **Identify the caller.** Link the registry entry to the workload credentials the invoice API accepts. Entra’s discovery identifier helps correlate activity; the agent still needs credentials to sign in. [Microsoft’s Agent ID guide](https://learn.microsoft.com/en-us/entra/agent-id/discovered-agents)
+- **Test the write boundary.** Send one update from each read-only agent. Both requests should be denied before the invoice changes, even between inventory syncs.
+- **Keep the evidence.** Record the caller, invoice ID, policy decision and request ID at the API. Use that request ID to trace a disputed change.
 
-Microsoft Agent 365 extends the Microsoft 365 ecosystem into enterprise agent management, bringing together capabilities from Microsoft Entra, Defender, Purview and Intune.
+Microsoft also documents private-preview network controls for supported Bedrock agents. Check platform coverage separately from the business rule that authorises an invoice update. [Microsoft’s runtime governance matrix](https://learn.microsoft.com/en-us/entra/agent-id/discovered-agents#what-agent-identifiers-enable)
 
-Its emerging capabilities include:
-
-- Centralised AI agent discovery and registration.
-- Cross-platform activity monitoring.
-- Agent identity and access management.
-- Security posture assessment.
-- Endpoint agent discovery.
-- Compliance and audit integration.
-- AI consumption and expenditure monitoring.
-
-Its expanding third-party integrations are particularly significant.
-
-Microsoft's [connected-platform documentation](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms) includes AWS Bedrock, Google Vertex AI, Gemini Enterprise, Claude Managed Agents, OpenAI, Salesforce Agentforce, Oracle, Snowflake, Databricks, ServiceNow, SAP and UiPath. These external integrations are in public preview, and individual capabilities vary by platform.
-
-This is no longer simply a Microsoft Copilot management platform. It is evolving into a much broader enterprise agent management ecosystem.
-
-## Discovery is not governance
-
-One of the most revealing details in Microsoft's official documentation is the security model behind its connected-platform integrations.
-
-These connections primarily collect information from external platforms. Certain supported lifecycle operations require additional permissions.
-
-Microsoft can discover an external agent, register it and collect its available activity telemetry.
-
-But that does not necessarily mean Microsoft can:
-
-- Prevent the agent from invoking an unauthorised tool.
-- Restrict its access to sensitive information.
-- Enforce transaction-level business policies.
-- Control where its model performs inference.
-- Terminate every unauthorised operation in real time.
-
-Microsoft documents an AWS Bedrock runtime network-policy integration in private preview, while equivalent runtime governance for other connected platforms remains unavailable in the current connected-platform documentation.
-
-This distinction matters.
-
-**Knowing that an agent exists is fundamentally different from controlling what that agent can do.**
-
-## Agent identification is not agent authentication
-
-Microsoft Entra can assign identifiers to supported discovered third-party agents, allowing Microsoft security products to recognise them consistently.
-
-However, an identifier assigned to a discovered agent is not necessarily an authentication identity used by that agent.
-
-An agent running on AWS may still rely on AWS IAM. An agent running on Google Cloud may use Google service accounts. A Salesforce agent may operate under a different authorisation model altogether.
-
-Centralised identification is an important step, but genuine multi-cloud identity governance requires integration with the authentication and authorisation mechanisms of each underlying platform.
-
-This is where the complexity of multi-cloud AI governance becomes apparent.
-
-## Observability is improving, but remains fragmented
-
-Agent 365 can collect operational information about supported external agents, including sessions, errors, execution duration and available tool activity.
-
-However, the completeness of this information depends on the telemetry exposed and enabled by the source platform.
-
-Different platforms use different identity systems, event formats and reporting interfaces. Some metrics may be unavailable, and activity data may arrive after a delay.
-
-Microsoft currently documents a 30-day retention period for Agent 365 observability data.
-
-For enterprises, this raises several questions:
-
-- Can activity be reconstructed for a historical investigation?
-- Can governance teams independently verify configuration changes?
-- Can expenditure be reconciled against provider billing records?
-- Can security teams correlate activity across multiple platforms?
-- Where are prompts, responses and associated telemetry stored?
-
-Microsoft is also expanding its AI cost management capabilities, including third-party spending analytics. Nevertheless, organisations should validate the depth of financial and operational coverage before assuming that every provider is comprehensively supported.
-
-## What genuine multi-cloud AI governance requires
-
-In my view, enterprise AI governance needs five complementary architectural layers.
-
-<figure>
-  <img src="/images/microsoft-agent-365-governance-architecture.png" alt="Conceptual architecture separating Microsoft Agent 365’s visibility plane from two runtime paths: Microsoft and managed endpoint agents with supported Microsoft enforcement, and third-party cloud agents with native identity, gateways and policies. Both paths lead through an independent enforcement boundary to enterprise tools and data. Telemetry connections do not automatically create runtime enforcement." width="1600" height="1120" loading="lazy" decoding="async" />
-  <figcaption>Conceptual enterprise architecture: visibility and runtime enforcement are separate responsibilities. The diagram synthesises Microsoft's documented capabilities; it is not an official Microsoft reference architecture. Connected third-party platforms are in preview, and supported controls depend on licensing, configuration and integration.</figcaption>
-</figure>
-
-| Layer | Purpose |
-| --- | --- |
-| Discovery | Identify AI agents, models, applications and integrations |
-| Observability | Understand usage, activity, performance and expenditure |
-| Identity | Authenticate agents and establish appropriate permissions |
-| Governance | Assess configurations, policies, risk and compliance evidence |
-| Enforcement | Prevent unauthorised actions at runtime |
-
-Microsoft Agent 365 is making significant progress across these layers, particularly within Microsoft's own ecosystem.
-
-Outside that ecosystem, organisations will continue to depend on native cloud security controls, API gateways, AI gateways, workload identities, runtime isolation and platform-specific enforcement mechanisms.
-
-The architectural objective should not necessarily be to replace these technologies.
-
-It should be to integrate them into a coherent governance framework.
-
-## The implications for enterprise architecture
-
-Consider an AI agent operating across an organisation's customer relationship management platform, document repositories, enterprise resource planning system and internal administrative applications.
-
-Discovering that agent is useful.
-
-Monitoring its activity is valuable.
-
-But neither automatically prevents it from accessing a restricted document, making an unauthorised system change or exceeding its delegated authority.
-
-Enterprises need independent, deterministic controls around these actions.
-
-AI agents should operate within defined permissions, operation limits, approval workflows, network boundaries and auditable execution environments.
-
-Governance cannot depend entirely on the agent behaving as expected.
-
-It must be enforced by the architecture surrounding it.
-
-## Is there still room for vendor-neutral AI governance?
-
-Absolutely.
-
-There is an opportunity for independent platforms that complement existing enterprise security ecosystems by providing:
-
-- Native API integrations across AI providers.
-- Unified model, agent and platform inventory.
-- Cross-platform AI FinOps.
-- Configuration drift detection.
-- Independently verifiable compliance evidence.
-- Customer-controlled telemetry and retention.
-- Open, extensible governance standards.
-
-The objective should be interoperability, not another isolated dashboard.
-
-Enterprises should be able to understand their entire AI estate regardless of where individual workloads are hosted.
-
-## Final thoughts
-
-Microsoft Agent 365 represents an important evolution in enterprise AI management. Its combination of discovery, identity, observability and security integration makes it a serious platform that enterprise architects should be evaluating.
-
-But the distinction between visibility and enforcement must remain clear.
-
-**A centralised agent registry is not necessarily a centralised governance boundary.**
-
-Microsoft is building a control plane for AI agents. The challenge for the industry is to determine how much of that control can genuinely extend across independently operated platforms.
-
-The next major enterprise AI architecture challenge may not be building intelligent agents.
-
-It may be building an environment in which those agents can be independently governed, regardless of where they run.
-
-## Technical references
-
-- [Microsoft Agent 365 — Service description](https://learn.microsoft.com/en-us/office365/servicedescriptions/microsoft-agent-365/microsoft-agent-365)
-- [Connected platforms in Microsoft Agent 365](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms)
-- [Microsoft Entra Agent ID for discovered agents](https://learn.microsoft.com/en-us/entra/agent-id/discovered-agents)
-- [Third-party agent activity monitoring](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/third-party-agent-observability)
-- [Agent 365 observability and data residency](https://learn.microsoft.com/en-us/microsoft-365/enterprise/m365-dr-service-agent365)
-- [Agent 365 Business Analytics](https://learn.microsoft.com/en-us/microsoft-agent-365/business-analytics/introduction)
-- [Local agents in the Microsoft 365 admin center](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/agent-local?view=o365-worldwide)
-
-*December 2026. This assessment is based on publicly available Microsoft documentation rather than hands-on tenant testing. Several capabilities remain in preview.*
+*The invoice flow is an illustrative design based on Microsoft’s documentation.*
