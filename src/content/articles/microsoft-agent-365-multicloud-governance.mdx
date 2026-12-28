@@ -1,7 +1,7 @@
 ---
-title: "How Microsoft Agent 365 helps you find AI agents across clouds"
-description: "Finance replaced its invoice assistant. Is anyone still using the old one? Here’s how an administrator can check across AWS and Google Cloud."
-summary: "Microsoft Agent 365 lets IT teams see AI assistants from connected cloud platforms in one place. With activity reporting enabled, they can also check which assistants are still active."
+title: "What Microsoft Agent 365 does and how it connects to AWS and Google Cloud"
+description: "How IT teams find AI agents, investigate usage and manage access across clouds, with a closer look at the APIs and credentials involved."
+summary: "Microsoft Agent 365 is a management service for organisations that run AI agents. It gives IT and security teams one place to find supported agents, review their activity and take actions their cloud administrators have authorised."
 date: 2026-12-27
 updated: 2026-12-28
 category: "Enterprise Architecture"
@@ -13,33 +13,66 @@ demo: false
 
 import AgentGovernance from '../../components/AgentGovernance.astro';
 
-## Did we actually retire the old assistant?
+## Why would a company use it?
 
-Imagine Finance tested an invoice assistant on Amazon Bedrock in AWS. Six months later, the team launched its replacement on Google Cloud’s Vertex AI. The new assistant points to the current payment policy. The pilot still uses last year’s rules.
+An AI agent is software that can use tools to do work on someone’s behalf. Finance might build one on Amazon Bedrock to look up invoices. Customer support might build another on Google Cloud’s Vertex AI to open service tickets.
 
-Someone gets an outdated answer. Could staff still be using the pilot?
+Each team can see its own agents. When security asks which agents the company runs and which are active, someone has to collect and reconcile records from both clouds. That list starts going stale as soon as a team deploys another agent.
 
-Checking the new assistant’s logs tells IT what happened in Google Cloud. To find out whether the pilot is still active, IT also needs the AWS team’s records. Across dozens of teams, even working out where to look takes time.
+Agent 365 automates much of that work. Its **agent registry** is a searchable inventory in the Microsoft 365 admin center. Each entry represents an agent and links it to its source platform. The software keeps running in its original cloud.
 
-## How Agent 365 helps
+## How does discovery work?
 
-An administrator connects the relevant AWS accounts and Google Cloud projects to Agent 365 in the Microsoft 365 admin center. Each cloud team grants access to its agent records and configures activity reporting. These integrations are in public preview.
+Agent 365 uses the cloud providers’ APIs, the interfaces each provider offers for software to request information. An administrator chooses which environments to connect and grants access. Microsoft currently lists these third-party connections as public previews.
 
-Agent 365 periodically checks those environments and adds supported assistants to a shared list called the **agent registry**. The assistants keep running in their own clouds. Here’s what the administrator might find after a sync.
+1. **Choose the scope.** The cloud team identifies the AWS accounts and regions or Google Cloud projects to include. An administrator adds the connection in Microsoft 365.
+2. **Read the agent records.** For classic Bedrock agents, the connector calls `ListAgents` and `GetAgent`. For Vertex AI Agent Engine it uses the `reasoningEngines.list` and `reasoningEngines.get` operations. These return the list of agents and their details without running the agents.
+3. **Refresh the registry.** The first sync starts automatically. Scheduled syncs add new agents and refresh changed records. An administrator can also start a sync on demand.
+
+An agent outside that scope, or one the connector lacks permission to read, can be missing from the inventory. That matters when using it for an audit.
+
+## How does the connector sign in securely?
+
+Microsoft recommends **workload identity federation**. The cloud administrator configures AWS or Google Cloud to trust a specific Microsoft Entra identity for the connector. Entra issues a short-lived token that proves which application is asking for access. The two clouds handle it slightly differently.
+
+- **AWS** validates the token through OpenID Connect (OIDC). AWS Security Token Service exchanges it for temporary credentials using `AssumeRoleWithWebIdentity`. The assigned AWS role determines which API calls are allowed.
+- **Google Cloud** validates the token through an OIDC provider in a workload identity pool. Google’s Security Token Service returns a short-lived access token. The roles granted to the federated identity determine which resources it can read.
+
+The cloud API requests use HTTPS. Transport Layer Security (TLS) encrypts requests and responses in transit and helps the connector verify the server’s identity. The connector’s permissions are separate from the permissions an agent uses to open an invoice or create a ticket.
+
+## What can IT learn from the activity data?
+
+Suppose Finance replaces its AWS invoice assistant with a Google Cloud version. Staff report getting answers based on an old policy. The registry shows both assistants exist. To find out whether the old one is still active, IT needs activity reporting.
 
 <AgentGovernance />
 
-**What does that tell us?** The pilot is still active. A session can start when someone asks a question or when an automated task runs. IT now knows where to investigate. The AWS team can check what triggered those sessions and whether the pilot produced the outdated answer.
+Those 12 sessions give IT a place to investigate. A person or an automated job could have started them. The AWS team can check the underlying records to work out what triggered the sessions and whether the pilot supplied the outdated answer.
 
-**Can IT retire it from Agent 365?** For supported Bedrock agents, an administrator can delete the agent from the registry if the AWS team has granted that specific permission. That action also deletes the agent in AWS. With a read-only connection, the AWS team handles retirement.
+**What does it take to get those numbers?** The two connections have different requirements.
+
+- **Bedrock** supports keyless discovery. Microsoft currently requires a stored AWS access key ID and secret access key for activity collection, plus trace capture or logging appropriate to the agent type.
+- **Vertex AI** supports federated access to activity data. The cloud team exports Cloud Trace data to BigQuery and grants the connector permission to query it. A service account JSON key is also supported as an alternative to federation.
+
+Agent 365 encrypts stored connection credentials. The organisation remains responsible for rotating them. Before treating a blank report as evidence of inactivity, check the logging configuration and the last successful sync.
+
+## Where else would I use it?
+
+- **Deployment reviews.** Compare newly discovered agents with the company’s approved list. Follow up with the cloud team about anything unexpected.
+- **Incident investigation.** If an agent starts failing, review its session and error counts, then use the source platform’s logs to investigate the cause.
+- **Access reviews.** Use the registry to identify which agents need review. Check their actual permissions in the cloud or business system that grants access.
+- **Retirement.** For supported Bedrock agents, an administrator with explicit delete permission can remove the agent in AWS from Agent 365. A read-only connection leaves that action with the AWS team.
 
 ## My take
 
-I’d use Agent 365 during every handover between an old assistant and its replacement. Before retiring the pilot, I’d check which teams still depend on it, redirect their links and confirm that new requests reach the replacement.
+I’d start with a question the organisation struggles to answer today. Can IT produce a current list of agents across both clouds without asking every team for a spreadsheet?
 
-I’d also check when each connection last synced and whether activity reporting was working. An empty activity report can mean the data never arrived. That’s a risky basis for switching off a service.
+I’d connect one account and one project with read-only access, compare the registry with both cloud consoles and check that a new test agent appears on the next sync. Then I’d decide which teams need activity reporting and whether the extra access it requires is justified. If the real concern is who can change an invoice, I’d test that rule at the invoice service itself.
 
 ## References
 
-- [Microsoft Learn — Connecting platforms, syncing agents and managing permissions](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms)
-- [Microsoft Learn — Monitoring activity from third-party agents](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/third-party-agent-observability)
+- [Microsoft Learn — Supported platforms, synchronisation and management actions](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms)
+- [Microsoft Learn — Amazon Bedrock APIs, roles and authentication](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms-amazon-bedrock)
+- [Microsoft Learn — Vertex AI permissions and workload identity federation](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms-google-vertex-ai)
+- [Microsoft Learn — Activity collection and session metrics](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/third-party-agent-observability)
+- [AWS — Data protection in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html)
+- [Google Cloud — Encryption in transit](https://docs.cloud.google.com/docs/security/encryption-in-transit)
