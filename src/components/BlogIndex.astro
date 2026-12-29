@@ -27,7 +27,7 @@ const articles = await publishedArticles();
           <h2 id="posts-title">Latest perspectives</h2>
         </div>
         <span class="post-count" aria-live="polite">
-          {articles.length} articles
+          {articles.length} {articles.length === 1 ? 'article' : 'articles'}
         </span>
       </div>
       <div class="article-grid">
@@ -43,10 +43,6 @@ const articles = await publishedArticles();
         </p>
         <button data-category-filter="all">View all posts</button>
       </div>
-      <p class="content-note">
-        The first articles are labelled editorial demos, illustrating the
-        reading experience.
-      </p>
     </section>
     <section class="blog-explore" aria-labelledby="explore-title">
       <div class="explore-copy">
