@@ -1,0 +1,36 @@
+---
+interface Props {
+  heading: string;
+  columns: string[];
+  rows: string[][];
+}
+const {heading, columns, rows} = Astro.props;
+---
+<table class="coverage" aria-label={heading}>
+  <thead><tr>{columns.map(label => <th scope="col">{label}</th>)}</tr></thead>
+  <tbody>
+    {rows.map(([name, ...cells]) => (
+      <tr>
+        <th scope="row">{name}</th>
+        {cells.map((detail, index) => (
+          <td><span aria-hidden="true">{columns[index + 1]}</span>{detail}</td>
+        ))}
+      </tr>
+    ))}
+  </tbody>
+</table>
+<style>
+  table.coverage {table-layout:fixed; margin:1.5rem 0; font-size:.92rem; line-height:1.45}
+  .coverage th, .coverage td {padding:.8rem .55rem; overflow-wrap:anywhere}
+  .coverage th {font-weight:700}
+  .coverage thead {background:var(--panel)}
+  .coverage span {display:none}
+  @media (max-width: 720px) {
+    .coverage thead {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+    .coverage tbody, .coverage tr, .coverage th {display:block}
+    .coverage tr {margin-bottom:1rem}
+    .coverage th {background:var(--panel)}
+    .coverage td {display:grid; grid-template-columns:5rem 1fr; gap:.4rem}
+    .coverage span {display:inline; font-weight:600}
+  }
+</style>
