@@ -1,11 +1,11 @@
 ---
-title: "AI agent governance across clouds – five platforms compared"
-description: "Compare five AI governance platforms on discovery, monitoring and enforcement. Follow a refund request to see where each can intervene."
-summary: "Microsoft Agent 365, Amazon Bedrock AgentCore and Google Cloud’s Gemini platform all offer agent governance. How do they compare with IBM and ServiceNow when money is at stake?"
+title: "Microsoft Agent 365 vs AWS AgentCore vs Google Cloud – which fits your organisation?"
+description: "Compare five platforms for agent discovery, identity, monitoring and enforcement, including IBM watsonx Orchestrate and ServiceNow."
+summary: "Start with the decision your team needs to make. Finding AI assistants on managed laptops, tracing a failed tool call and blocking a refund each require different controls. Which ones can your organisation actually deploy?"
 date: 2026-12-29
 category: "Enterprise Architecture"
 tags: ["AI Governance", "AgentCore", "Agent 365", "Multi-cloud"]
-cover: "/images/five-agent-platforms.webp"
+cover: "/images/pip-cloud-detective.svg"
 draft: false
 ---
 
@@ -13,31 +13,56 @@ import AgentSequence from '../../components/AgentSequence.astro';
 import PlatformTable from '../../components/PlatformTable.astro';
 import Term from '../../components/Term.astro';
 
-Imagine a retailer with a simple rule. An assistant can issue a refund of up to \$100. Anything higher needs a manager’s approval. Two assistants in different clouds call the same payments service. A customer asks one of them for a \$900 refund. Where should the request stop?
+## Which platform should you shortlist?
 
-In [my previous article](/articles/microsoft-agent-365-multicloud-governance/), I looked at how Agent 365 finds agents across clouds. Here I’m comparing five platforms against three questions. **Can we find the assistant, trace its decisions and stop an unauthorised payment?**
+Take one real workload and identify where it runs, whose identity it uses and how it reaches business systems. A <Term label="gateway" meaning="A service that checks requests before forwarding them to a tool or another service." /> can only enforce a rule on calls that pass through it. A <Term label="trace" meaning="A record of the steps in a request, including tool calls and their results." /> helps explain what happened afterwards.
 
-## Which platform would I evaluate first?
-
-A <Term label="gateway" meaning="A service in the request path that can check identity and policy before forwarding a call." /> can check a tool call before it reaches a service. A <Term label="trace" meaning="A record of the steps in a request, including calls to tools and their results." /> helps reconstruct what happened afterwards. Both matter when a customer disputes a refund.
-
-This is a review of published capabilities as of 29 December 2026. The refund scenario is illustrative.
+This guide compares vendor documentation reviewed on 29 December 2026. The pilot recommendations are my assessment. The examples are illustrative.
 
 <PlatformTable
   heading="Where to start a pilot"
   columns={['Platform', 'Start here if…', 'First thing to verify']}
   rows={[
     ['Microsoft Agent 365', 'IT needs one inventory across Microsoft, other clouds and managed devices.', 'Which connectors and endpoint controls cover your agents?'],
-    ['Amazon Bedrock AgentCore', 'Your agents use AWS tools and you need rules on individual calls.', 'Does every refund request cross AgentCore Gateway?'],
+    ['Amazon Bedrock AgentCore', 'Your agents use AWS tools and you need rules on individual calls.', 'Do tool calls pass through AgentCore Gateway?'],
     ['Google Cloud · Gemini Enterprise Agent Platform', 'You want central policies for agents and services across Google Cloud projects.', 'Which incoming and outgoing routes use Agent Gateway?'],
     ['IBM watsonx Orchestrate', 'You want to import agents from several clouds into one operating environment.', 'Which calls pass through IBM’s AI Gateway after import?'],
     ['ServiceNow Super Intelligence Control Tower', 'You want an AI asset inventory connected to operational and security reviews.', 'Which agents supply traces and which tools use AI Gateway?'],
   ]}
 />
 
+## Microsoft, AWS and Google Cloud side by side
+
+These features answer similar questions at different points in the architecture. For example, a network policy can limit which service an agent reaches. A tool policy can check the arguments the agent sends to it.
+
+<PlatformTable
+  heading="Feature comparison for the three cloud platforms"
+  columns={['Feature', 'Microsoft Agent 365', 'AWS AgentCore', 'Google Cloud']}
+  rows={[
+    ['Central inventory', 'Agent registry in the Microsoft 365 admin center', 'AWS Agent Registry with fleet view', 'Agent Registry across configured projects'],
+    ['Automatic discovery', 'Supported Microsoft agents and configured external connectors', 'AgentCore Runtime, Amazon EKS and AWS Quick. Shadow agent detection on EKS is in preview.', 'Supported workloads in the project or across a configured management boundary'],
+    ['External and self-hosted', 'Preview connectors for supported platforms. Custom agents can use the Agent 365 SDK.', 'Publish records by API or sync compatible endpoints from other clouds or private infrastructure.', 'Register remote services. Automatic registration on external Kubernetes clusters is in limited preview.'],
+    ['Identity', 'Entra Agent ID for onboarded agents. A discovery identifier alone cannot sign in.', 'AgentCore Identity supports agent credentials and delegated user access.', 'Agent Identity identifies the workload for access checks and auditing.'],
+    ['Monitoring', 'Registry activity reports depend on connector permissions and source logs.', 'AgentCore Observability traces runs and tool calls.', 'Cloud Logging and Cloud Trace record configured gateway traffic.'],
+    ['Enforcement', 'Global Secure Access applies network rules in supported scenarios.', 'AgentCore Policy evaluates tool calls at AgentCore Gateway.', 'Agent Gateway applies access rules through IAM. Model Armor can inspect prompts and responses.']
+  ]}
+/>
+
+## What happens outside managed cloud services?
+
+<PlatformTable
+  heading="Coverage beyond managed agent platforms"
+  columns={['Environment', 'What you can establish', 'What to test separately']}
+  rows={[
+    ['Developer machines', 'Microsoft Defender can discover supported local assistants on enrolled devices. The AWS and Google registry guides do not document equivalent desktop scans.', 'Check operating system coverage and compare the results with your device inventory.'],
+    ['Self-hosted agents', 'An integrated agent or registered endpoint can appear in a catalogue.', 'Deploy an unregistered test agent. Does your platform detect it without help from the developer?'],
+    ['Private language models', 'A registered assistant can point to a model in your data centre.', 'Compare model server logs with your deployment records. Verify the exact version that served the request.']
+  ]}
+/>
+
 ## How does an agent get into the inventory?
 
-A <Term label="registry" meaning="A searchable catalogue of agents and their source platforms. A record can exist even when the agent is idle." /> can fill up through a scheduled scan, an explicit registration or evidence of a running agent. Each approach can miss something. For example, an agent that has never run may have no activity records.
+Consider a support assistant that can issue refunds. A <Term label="registry" meaning="A searchable catalogue of agents and their source platforms. A record can exist even when the agent is idle." /> can fill up through a scheduled scan, an explicit registration or evidence of a running agent. Each approach can miss something. For example, an agent that has never run may have no activity records.
 
 <AgentSequence
   participants={['IT admin','Connector','Cloud API','Registry','Reviewer']}
@@ -55,7 +80,7 @@ A <Term label="registry" meaning="A searchable catalogue of agents and their sou
   caption="UML sequence 1 · A connector-based inventory sync. Read downwards. Solid arrows are requests and dashed arrows are replies. The connector already has read access. The assistant can appear here before anyone requests a refund."
 />
 
-## Coverage matrix
+## Five-vendor coverage matrix
 
 **Discover** means the platform can locate or register an agent. **Monitor** means it can collect evidence about a run. **Enforce** identifies a control that can intervene and the conditions it needs.
 
@@ -71,9 +96,11 @@ A <Term label="registry" meaning="A searchable catalogue of agents and their sou
   ]}
 />
 
-MCP, the Model Context Protocol, is one way agents call tools. Blocking a tool’s response after it has issued a payment would be too late.
+MCP, the Model Context Protocol, is one way agents call tools. A filter that blocks a response after a payment has gone through cannot reverse that payment.
 
-## Where does the \$900 refund stop?
+## Can the platform stop a refund?
+
+Imagine a retailer allows its support assistant to refund up to USD 100. A customer requests USD 900. The retailer requires a manager’s approval before the money moves.
 
 AWS documents a refund example using Cedar, its policy language. A rule at AgentCore Gateway can evaluate the amount supplied to a tool. The other platforms expose different controls. A network rule that lets an assistant reach the payments service may allow both a small refund and a large one.
 
@@ -115,14 +142,16 @@ Here’s how I’d design the check for this retailer. The payments service vali
 
 ## My take
 
-I’d choose the first pilot based on the gap the organisation needs to close. For a Microsoft-heavy estate with fragmented inventories, I’d start with Agent 365. For the retailer’s refund rule on AWS, I’d start with AgentCore Policy because I can express the amount check directly.
+For an organisation already managing laptops and Microsoft 365 centrally, I’d pilot [Agent 365](/articles/microsoft-agent-365-multicloud-governance/) to reconcile device and cloud inventories. For the retailer’s amount limit, I’d test AgentCore Policy on AWS. For teams running across Google Cloud projects, I’d check Agent Registry coverage and gateway routing first.
 
-For a mixed estate, I’d ask the payments team to run the same tests against every route, including self-hosted agents. The most useful result is a ledger that shows exactly one authorised refund and an audit trail that explains every attempt.
+If the hardest problem is bringing several vendors into one place, I’d shortlist IBM for importing and operating agents, or ServiceNow for connecting agent activity to existing IT reviews.
+
+I’d make the final decision on evidence from the pilot. Ask each vendor to find one unexpected deployment, trace one real tool call and demonstrate where an unauthorised action stops. Keep the payment approval rule in the payments service so it also covers agents that take a different route.
 
 ## References
 
-- Microsoft — [Connected platforms and runtime controls](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms) and [local agent discovery](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-local)
+- Microsoft — [Agent identities and identifiers](https://learn.microsoft.com/en-us/entra/agent-id/discovered-agents), [integration options](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/choose-integration-option), [Connected platforms and runtime controls](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms) and [local agent discovery](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-local)
 - AWS — [AgentCore discovery and observability](https://aws.amazon.com/bedrock/agentcore/faqs/), [fleet view and quarantine](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-agent-registry-fleet-view-governance/) and [refund policy walkthrough](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-getting-started.html)
-- Google Cloud — [Agent Registry](https://docs.cloud.google.com/agent-registry/overview), [Agent Gateway](https://docs.cloud.google.com/gemini/platform/govern/gateways/agent-gateway-overview), [monitoring](https://docs.cloud.google.com/gemini/platform/govern/gateways/monitor-agent-gateway) and [cross-cloud support](https://docs.cloud.google.com/gemini/platform/govern/gateways/cross-cloud/overview)
+- Google Cloud — [Agent Registry](https://docs.cloud.google.com/agent-registry/overview), [external registration](https://docs.cloud.google.com/gemini/platform/govern/agent-registry), [Agent Gateway](https://docs.cloud.google.com/gemini/platform/govern/gateways/agent-gateway-overview), [monitoring](https://docs.cloud.google.com/gemini/platform/govern/gateways/monitor-agent-gateway) and [cross-cloud support](https://docs.cloud.google.com/gemini/platform/govern/gateways/cross-cloud/overview)
 - IBM — [Cross-platform imports and policies](https://www.ibm.com/new/announcements/new-in-ibm-watsonx-orchestrate-expanded-third-party-agent-management-and-agent-identities) and [Trace Inspector](https://www.ibm.com/new/announcements/new-in-ibm-watsonx-orchestrate-cross-platform-agent-discovery-custom-evaluation-and-agentops-agent-goes-ga)
 - ServiceNow — [Trace connections](https://www.servicenow.com/docs/r/zurich/intelligent-experiences/aict-configuring-trace-connections.html) and [AI Gateway enforcement](https://www.servicenow.com/community/si-control-tower-articles/what-s-new-in-ai-gateway-v3-4-september-2026-release/ta-p/3587072)

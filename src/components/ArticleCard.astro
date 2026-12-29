@@ -17,7 +17,14 @@ const cover =
     tabindex="-1"
     aria-hidden="true"
   >
-    <img src={cover} alt="" width="768" height="512" loading="lazy" />
+    {cover.startsWith('/images/pip-') && cover.endsWith('.svg') ? (
+      <picture class="pip-cover">
+        <source media="(prefers-reduced-motion: reduce)" srcset={cover.replace('.svg', '.webp')} />
+        <img src={cover} alt="" width="1672" height="941" loading="lazy" />
+      </picture>
+    ) : (
+      <img src={cover} alt="" width="768" height="512" loading="lazy" />
+    )}
   </a>
   <div class="card-body">
     <div class="card-category">
@@ -37,3 +44,8 @@ const cover =
     </div>
   </div>
 </article>
+
+<style>
+  .pip-cover {display:block;height:100%}
+  .pip-cover img[src$="pip-cloud-detective.svg"] {object-position:94% center}
+</style>

@@ -4,22 +4,28 @@ description: "Name the architecture question and the decision the reader can mak
 summary: "Open with one concrete scenario and your answer with enough context for a first-time reader."
 date: 2026-12-04
 tags: ["Architecture"]
-cover: "/images/ai-systems.webp" # Replace with artwork showing this post’s specific subject.
+cover: "/images/pip-cloud-detective.svg" # Create a new topic-specific Pip scene and matching WebP still before publishing.
 draft: true
 ---
 
 ## The problem
 
-Describe who needs to make a decision, what can go wrong, and why it matters.
+Show who faces the decision and why it matters. Follow one realistic example to its outcome.
 
 ## How it works
 
-Show one concrete request crossing a labelled architecture boundary. When sequence matters, animate it automatically as the diagram enters view. Give the figure a static caption and use short bullets for details the figure cannot show.
+Introduce the actors and define terms before using them. Save as MDX to use Term.astro and embed an animated diagram. For ordered exchanges, show requests, responses and the final state in a UML sequence diagram. Include a static caption, autoplay on entry and reduced-motion support.
+
+## Where it helps and where it falls short
+
+Show practical decisions, prerequisites and limits. Add a coverage matrix when comparing platforms or responsibilities. Label illustrative data and preview features.
 
 ## My take
 
-State what you would do first and how you would know it worked.
+State the recommendation, trade-off and a practical test. Use the author’s confirmed view.
 
 ## References
 
-Link the primary sources behind the decision, with descriptive titles.
+Link directly to verified primary sources with descriptive titles.
+
+<!-- Before publishing, read every paragraph as a newcomer. Resolve unanswered questions, remove repetition and check the example against the diagram, claims, sources and conclusion. Review the topic-specific cover and the rendered article on mobile and desktop with and without motion. Remove drafting instructions before publication. -->
