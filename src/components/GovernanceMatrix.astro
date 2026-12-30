@@ -1,0 +1,177 @@
+---
+const vendors = ['Microsoft', 'AWS', 'Google Cloud', 'IBM', 'ServiceNow'];
+const sources = {
+  ms: 'https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms',
+  registry: 'https://learn.microsoft.com/en-us/microsoft-365/admin/manage/agent-registry',
+  local: 'https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-local',
+  entra: 'https://learn.microsoft.com/en-us/entra/agent-id/discovered-agents',
+  sdk: 'https://learn.microsoft.com/en-us/microsoft-agent-365/developer/choose-integration-option',
+  tools: 'https://learn.microsoft.com/en-us/microsoft-agent-365/admin/manage-tools-gateway',
+  purview: 'https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-policies-default-protection',
+  defender: 'https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/ai-agent-detection-protection',
+  spend: 'https://learn.microsoft.com/en-us/microsoft-agent-365/business-analytics/services/agents',
+  inspector: 'https://aws.amazon.com/about-aws/whats-new/2026/07/aws-security-hub-ai/',
+  containment: 'https://docs.cloud.google.com/gemini/platform/optimize/observability?hl=en',
+  identities: 'https://www.servicenow.com/products/ai-agent-security.html',
+  kill: 'https://www.servicenow.com/docs/r/intelligent-experiences/aict-configuring-security-connections.html',
+  aws: 'https://aws.amazon.com/bedrock/agentcore/faqs/',
+  fleet: 'https://aws.amazon.com/about-aws/whats-new/2026/12/aws-agent-registry-fleet-view-governance/',
+  cedar: 'https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-getting-started.html',
+  guard: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html',
+  google: 'https://docs.cloud.google.com/agent-registry/overview',
+  cross: 'https://docs.cloud.google.com/gemini/platform/govern/agent-registry',
+  gateway: 'https://docs.cloud.google.com/gemini/platform/govern/gateways/agent-gateway-overview?hl=en',
+  logs: 'https://docs.cloud.google.com/gemini/platform/govern/gateways/monitor-agent-gateway',
+  armor: 'https://docs.cloud.google.com/model-armor/overview',
+  findings:'https://docs.cloud.google.com/gemini/platform/govern/view-security-findings',
+  custom:'https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=platforms-adding-agents-from-third-party',
+  ibm: 'https://www.ibm.com/products/watsonx-orchestrate',
+  import: 'https://www.ibm.com/new/announcements/new-in-ibm-watsonx-orchestrate-expanded-third-party-agent-management-and-agent-identities',
+  verify: 'https://www.ibm.com/new/announcements/agent-identity-in-ibm-watsonx-orchestrate-is-now-generally-available',
+  controls: 'https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=overview-controls',
+  risk: 'https://www.ibm.com/docs/en/watsonx/saas?topic=watsonxgovernance-plans',
+  sn: 'https://www.servicenow.com/docs/r/intelligent-experiences/aict-installed-with.html',
+  trace: 'https://www.servicenow.com/docs/r/zurich/intelligent-experiences/aict-configuring-trace-connections.html',
+  mcp: 'https://www.servicenow.com/community/si-control-tower-articles/client-based-access-control-in-ai-gateway-v4-0/ta-p/3617736',
+  filter: 'https://www.servicenow.com/community/si-control-tower-articles/what-s-new-in-ai-gateway-v3-4-september-2026-release/ta-p/3587072',
+  cost: 'https://www.servicenow.com/docs/r/intelligent-experiences/measure-ai-configuring-aict-value-cost.html',
+};
+const labels = {core:'Documented', extra:'Integration', preview:'Preview', gap:'Unverified'};
+type Source = keyof typeof sources;
+type Cell = [keyof typeof labels, string, Source?];
+type Row = [string, Cell, Cell, Cell, Cell, Cell];
+const gap: Cell = ['gap','Unverified'];
+const groups: {name:string; rows:Row[]}[] = [
+  {name:'Inventory and reach', rows:[
+    ['Agent discovery', ['core','Copilot Studio','registry'], ['core','AgentCore Runtime','fleet'], ['core','Supported projects','google'], ['core','AI Gateway scan','import'], ['extra','AI Discovery','sn']],
+    ['Central inventory', ['core','Agent registry','registry'], ['core','Agent Registry','aws'], ['core','Agent Registry','google'], ['core','Orchestrate','ibm'], ['core','AI inventory','sn']],
+    ['Cross-cloud discovery', ['preview','Cloud connectors','ms'], ['extra','Endpoint sync','aws'], ['preview','External Kubernetes','cross'], ['core','Scan and import','import'], ['extra','Cloud traces','trace']],
+    ['Unregistered agents', ['extra','Known local apps','local'], ['preview','Continuum on EKS','fleet'], gap, gap, ['extra','Shadow AI Detection','sn']],
+    ['Developer devices', ['extra','Defender + Intune','local'], gap, gap, gap, ['extra','Shadow AI Detection','sn']],
+    ['Self-hosted agents', ['extra','Agent 365 SDK','sdk'], ['extra','Publish via API','aws'], ['extra','Register endpoint','google'], ['extra','External API','custom'], ['extra','Send traces','trace']],
+    ['Self-hosted model discovery', gap, ['extra','Security Hub on EC2 / ECR','inspector'], gap, gap, gap],
+  ]},
+  {name:'Identity and protection', rows:[
+    ['Agent identity', ['extra','Entra Agent ID','entra'], ['core','AgentCore Identity','aws'], ['core','Agent Identity','gateway'], ['core','Agent Identity','verify'], ['extra','Identity mapping','identities']],
+    ['Access control', ['extra','Entra policies','entra'], ['core','AgentCore Identity','aws'], ['core','IAM policies','gateway'], ['extra','IBM Verify','verify'], ['core','MCP clients','mcp']],
+    ['Runtime enforcement', ['preview','Bedrock network rules','ms'], ['core','AgentCore Policy','cedar'], ['core','Agent Gateway','gateway'], ['core','AI Gateway','import'], ['core','MCP tool access','mcp']],
+    ['MCP and tools', ['extra','Tools Gateway','tools'], ['core','AgentCore Gateway','aws'], ['core','Agent Gateway','gateway'], ['core','Tool controls','controls'], ['core','AI Gateway','mcp']],
+    ['Prompt or output filters', ['extra','Defender local protection','local'], ['extra','Bedrock Guardrails','guard'], ['extra','Model Armor','armor'], ['core','Guardrails','controls'], ['extra','MCP data checks','filter']],
+    ['Sensitive data', ['preview','Purview policies','purview'], ['extra','Bedrock Guardrails','guard'], ['extra','Model Armor','armor'], ['core','Redaction','controls'], ['core','Sensitivity checks','filter']],
+  ]},
+  {name:'Operations and accountability', rows:[
+    ['Activity monitoring', ['preview','Connector logs','ms'], ['core','Observability','aws'], ['extra','Cloud Logging','logs'], ['core','Run tracking','ibm'], ['extra','Trace connections','trace']],
+    ['Cost and usage', ['preview','Business Analytics','spend'], ['core','Fleet view','fleet'], ['preview','Token budgets','gateway'], ['core','Token usage','ibm'], ['extra','Cost framework','cost']],
+    ['Risk review', ['preview','Agent risk','registry'], ['core','Fleet risk signals','fleet'], ['extra','Security Command Center','findings'], ['extra','watsonx.governance','risk'], ['extra','AI Risk and Compliance','sn']],
+    ['Incident case handling', ['preview','Defender XDR','defender'], gap, gap, gap, ['extra','AI Case Management','sn']],
+    ['Isolation or retirement', ['preview','Lifecycle actions','ms'], ['core','Runtime quarantine','fleet'], ['core','Reroute traffic','containment'], ['core','Revoke identity','verify'], ['extra','Containment connections','kill']],
+  ]},
+];
+---
+
+<section class="matrix" aria-label="Compare agent governance tools">
+  <div class="filters" hidden>
+    <label>Platform
+      <select>
+        <option value="all">All five vendors</option>
+        {vendors.map(name => <option>{name}</option>)}
+      </select>
+    </label>
+    <label><input type="checkbox" /> Show rows with unverified coverage only</label>
+    <output aria-live="polite"></output>
+  </div>
+  <div class="legend">
+    {Object.entries(labels).map(([status,label]) => <span data-status={status}>{label}</span>)}
+  </div>
+  <table aria-label="Enterprise agent governance capabilities">
+    <thead><tr><th scope="col">Capability</th>{vendors.map(name => <th scope="col" data-vendor={name}>{name}</th>)}</tr></thead>
+    {groups.map(group => (
+      <tbody>
+        <tr><th class="group" colspan="6" scope="rowgroup">{group.name}</th></tr>
+        {group.rows.map(([name,...cells]) => (
+          <tr data-row>
+            <th scope="row">{name}</th>
+            {cells.map(([status,detail,source], index) => (
+              <td data-vendor={vendors[index]} data-status={status}>
+                <span class="vendor">{vendors[index]}</span>
+                {source ? <a href={sources[source]} title={labels[status] + ' · Open vendor source'}>
+                  <span class="sr-only">{labels[status]} · </span>{detail}
+                </a> : <span class="missing">{detail}</span>}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    ))}
+  </table>
+</section>
+<style>
+  .matrix {margin:1.5rem 0;font:500 .94rem/1.4 'Red Hat Text',sans-serif;color:var(--text)}
+  @media(min-width:900px) {
+    .matrix {width:min(94vw, 1160px);position:relative;left:50%;transform:translateX(-50%)}
+  }
+  .matrix [hidden] {display:none!important}
+  .filters,.legend {display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1.2rem;padding:.8rem 0}
+  label {display:flex;align-items:center;gap:.55rem;cursor:pointer}
+  select {padding:.4rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text)}
+  output {margin-left:auto;color:var(--muted)}
+  .legend {font-size:.84rem}
+  .matrix table {width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:.88rem;line-height:1.35}
+  .matrix th,.matrix td {padding:.68rem .45rem;border-bottom:1px solid var(--line);vertical-align:middle}
+  .matrix th {font-weight:680;text-align:left}
+  .matrix thead th {position:sticky;top:0;background:var(--panel);z-index:1}
+  .matrix .group {color:var(--accent);background:var(--tint);padding:.6rem;font-size:.95rem}
+  .matrix tbody tr:hover {background:var(--panel)}
+  .matrix td a,.matrix .missing,.legend span {display:inline-flex;align-items:baseline;gap:.35rem}
+  .matrix td a {color:var(--text);text-decoration:none}
+  .matrix td a:hover {text-decoration:underline}
+  .matrix .missing {color:var(--muted)}
+  [data-status=core] {--mark:'✓';--ink:#15ad79}
+  [data-status=extra] {--mark:'+';--ink:#519cef}
+  [data-status=preview] {--mark:'◷';--ink:#ec9a20}
+  [data-status=gap] {--mark:'?';--ink:#ea6871}
+  .matrix td a::before,.missing::before,.legend span::before {
+    content:var(--mark);flex:none;display:inline-grid;place-items:center;width:1.15rem;height:1.15rem;
+    font:bold .88rem/1 sans-serif;border-radius:5px;color:color-mix(in srgb,var(--ink) 56%,var(--text));
+    background:color-mix(in srgb,var(--ink) 16%,var(--bg))
+  }
+  .matrix td[data-status=gap] {background:color-mix(in srgb,#e35661 6%,transparent)}
+  .vendor {display:none}
+  @media(max-width:899px) {
+    .matrix table,.matrix tbody,.matrix tr,.matrix th {display:block}
+    .matrix thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .matrix td {display:grid;grid-template-columns:32% 1fr;gap:.35rem;padding:.55rem}
+    .matrix th[scope=row] {background:var(--panel);font-size:.98rem}
+    .vendor {display:block;color:var(--muted)}
+    .matrix tr {margin-bottom:.65rem}
+    .filters,.legend {padding-inline:.7rem}
+    .filters {align-items:flex-start;flex-direction:column}
+    output {margin-left:0}
+  }
+</style>
+<script>
+  for (const matrix of document.querySelectorAll<HTMLElement>('.matrix')) {
+    const vendor = matrix.querySelector('select')!;
+    const gaps = matrix.querySelector('input')!;
+    const output = matrix.querySelector('output')!;
+    matrix.querySelector<HTMLElement>('.filters')!.hidden = false;
+    function filter() {
+      const all = vendor.value === 'all';
+      for (const cell of matrix.querySelectorAll<HTMLElement>('[data-vendor]')) {
+        cell.hidden = !all && cell.dataset.vendor !== vendor.value;
+      }
+      let count = 0;
+      for (const group of matrix.querySelectorAll('tbody')) {
+        group.querySelector('th')!.colSpan = all ? 6 : 2;
+        for (const row of group.querySelectorAll<HTMLTableRowElement>('[data-row]')) {
+          row.hidden = gaps.checked && !row.querySelector('td[data-status=gap]:not([hidden])');
+          if (!row.hidden) count++;
+        }
+        group.hidden = !group.querySelector('[data-row]:not([hidden])');
+      }
+      output.value = count + (count === 1 ? ' capability' : ' capabilities');
+    }
+    matrix.addEventListener('change', filter);
+    filter();
+  }
+</script>

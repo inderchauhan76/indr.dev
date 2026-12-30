@@ -1,0 +1,95 @@
+---
+import {Cloud, Network, Server, Laptop, ShieldCheck, Database, GitBranch} from 'lucide-react';
+const inventory = [
+  {icon:Cloud, label:'One cloud', detail:'Start with its registry. Check every account and project.'},
+  {icon:Network, label:'Several clouds', detail:'Choose a shared inventory. Test Agent 365, IBM or ServiceNow against the native lists.'},
+  {icon:Server, label:'Private infrastructure', detail:'Register custom agents and reconcile model endpoints with deployment records.'}
+];
+const controls = [
+  {icon:Laptop, label:'Local assistants?', detail:'Add endpoint discovery. Check Defender or ServiceNow coverage for each app and OS.'},
+  {icon:ShieldCheck, label:'Sensitive actions?', detail:'Check tool calls at the gateway and enforce approvals in the business service.'},
+  {icon:Database, label:'Private models?', detail:'Log the model version, caller and request ID at the inference service.'}
+];
+---
+<figure class="tree">
+  <div class="root"><GitBranch size={20}/>Where do agents run?</div>
+  {[inventory,controls].map((branches,i) => (
+    <div class:list={['level',{second:i === 1}]}>
+      {i === 1 && <div class="junction">Which extra checks apply?</div>}
+      <div class="branches">
+        {branches.map(({icon: Icon, label, detail}) => (
+          <div class="branch">
+            <Icon size={24} aria-hidden="true"/>
+            <strong>{label}</strong>
+            <span>{detail}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  ))}
+  <div class="result">Can you trace a request and stop a prohibited action?</div>
+  <div class="answers">
+    <span><b>Yes</b> · Record the evidence and repeat after changes.</span>
+    <span><b>No</b> · Assign an owner, close the gap and retest.</span>
+  </div>
+  <figcaption>Follow every branch that applies. A retailer using two public clouds and a private model would take both the multi-cloud and private infrastructure paths.</figcaption>
+</figure>
+<style>
+  .tree {margin:1.4rem 0;color:var(--text);font:500 .95rem/1.38 'Red Hat Text',sans-serif;--wire:color-mix(in srgb,var(--text) 42%,var(--bg))}
+  .root,.junction,.result {display:flex;align-items:center;justify-content:center;gap:.6rem;text-align:center;background:#15334a;color:#fff;border-radius:.6rem;padding:.8rem;font-weight:700}
+  .branches,.answers {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;position:relative;padding:22px 0}
+  .branch,.answers span {position:relative;display:flex;flex-direction:column;gap:.45rem;padding:1rem .75rem;background:var(--panel);border:1px solid var(--line);border-radius:.55rem}
+  .branch :global(svg),.answers b {color:var(--accent)}
+  .branch strong,.answers b {color:var(--text)}
+  .branch span {font-size:.9rem}
+  .branch::before,.branch::after,.answers span::before {position:absolute;content:'';left:50%;height:22px;width:2px;background:var(--wire)}
+  .branch::before,.answers span::before {bottom:100%}
+  .branch::after {top:100%}
+  .answers {grid-template-columns:1fr 1fr;padding-bottom:0}
+  .answers span {display:block;border-left:4px solid #32aa87}
+  .answers span:last-child {border-left-color:#df9940}
+  figcaption {color:var(--muted);margin-top:.85rem}
+  @media(max-width:620px) {
+    .branches,.answers {display:flex;flex-direction:column;border-left:2px solid var(--wire);margin-left:.85rem;padding:12px 0 12px 16px}
+    .branch {display:grid;grid-template-columns:26px 1fr;align-items:center}
+    .branch span {grid-column:2}
+    .branch::before,.answers span::before {left:-19px;top:50%;height:2px;width:19px}
+    .branch::after {display:none}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    :global(html:not([data-motion="off"])) .active .branch,
+    :global(html:not([data-motion="off"])) .active .junction,
+    :global(html:not([data-motion="off"])) .active .result,
+    :global(html:not([data-motion="off"])) .active .answers span {
+      animation:trace .85s var(--step,.35s) both;
+    }
+    :global(html:not([data-motion="off"])) .active .branch::before,
+    :global(html:not([data-motion="off"])) .active .answers span::before {
+      transform-origin:top;animation:connect .45s calc(var(--step,.35s) - .35s) backwards;
+    }
+    @keyframes connect {from{transform:scaleY(0);background:#33bba2}to{transform:scaleY(1);background:#33bba2}}
+    @media(max-width:620px) {
+      :global(html:not([data-motion="off"])) .active .branch::before,
+      :global(html:not([data-motion="off"])) .active .answers span::before {
+        transform-origin:left;animation-name:connectMobile;
+      }
+      @keyframes connectMobile {from{transform:scaleX(0)}to{transform:scaleX(1);background:#33bba2}}
+    }
+    .junction {--step:1.25s}
+    .second .branch {--step:2s}
+    .result {--step:3s}
+    .answers span {--step:3.8s}
+    @keyframes trace {0%{transform:translateY(-5px)} 50%{box-shadow:0 0 0 2px #33bba2;transform:translateY(0)}}
+  }
+</style>
+<script>
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('active');
+        observer.unobserve(entry.target);
+      }
+    }
+  }, {threshold:0.25});
+  document.querySelectorAll('.tree').forEach(tree => observer.observe(tree));
+</script>
