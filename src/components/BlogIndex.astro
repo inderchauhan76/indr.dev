@@ -2,7 +2,6 @@
 import BlogSidebar from './BlogSidebar.astro';
 import ArticleRow from './ArticleCard.astro';
 import Icon from './Icon.astro';
-import ArchitectureDiagram from './ArchitectureDiagram';
 import { publishedArticles } from '../lib/articles';
 const articles = await publishedArticles();
 ---
@@ -42,29 +41,6 @@ const articles = await publishedArticles();
           meantime.
         </p>
         <button data-category-filter="all">View all posts</button>
-      </div>
-    </section>
-    <section class="blog-explore" aria-labelledby="explore-title">
-      <div class="explore-copy">
-        <p class="eyebrow">BEYOND THE ARTICLE</p>
-        <h2 id="explore-title">
-          Ideas are better
-          <br />
-          when you can explore them.
-        </h2>
-        <p>
-          Follow a request through an AI system. Experiment with retrieval,
-          guardrails and caching in the interactive lab.
-        </p>
-        <a href="/lab/" class="explore-button">
-          Explore the tech lab
-        </a>
-        <span class="explore-note">
-          Interactive demos · Run locally in your browser
-        </span>
-      </div>
-      <div class="explore-diagram">
-        <ArchitectureDiagram client:visible compact />
       </div>
     </section>
   </div>

@@ -14,6 +14,7 @@ const articles = defineCollection({
     summary: z.string().optional(),
     cover: z.string().optional(),
     featured: z.boolean().default(false),
+    aiAssisted: z.boolean().default(true),
     demo: z.boolean().default(false),
     updated: z.coerce.date().optional(),
   }),

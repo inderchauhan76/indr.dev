@@ -25,12 +25,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title="Always in Beta"
-      href="/rss.xml"
-    />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
@@ -73,20 +67,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             Writing
           </a>
           <a
-            href="/lab/"
-            aria-current={
-              Astro.url.pathname.startsWith('/lab') ? 'page' : undefined
-            }
-          >
-            Lab<span class="nav-lab">↗</span>
-          </a>
-          <a
             href="/about/"
             aria-current={
               Astro.url.pathname.startsWith('/about') ? 'page' : undefined
             }
           >
-            About
+            About Me
           </a>
         </nav>
         <div class="header-tools">
@@ -115,50 +101,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <main id="main">
         <slot />
       </main>
-      {(article || ['/', '/writing', '/writing/'].includes(Astro.url.pathname)) ? (
-        <footer class="reading-footer"><a href="/writing/">All articles</a><a href="/about/">About</a></footer>
-      ) : (<footer class="site-footer" data-pagefind-ignore>
-        <div class="footer-top">
-          <div>
-            <a class="brand" href="/">
-              always in beta<span>.</span>
-            </a>
-            <p>Human curiosity. Machine intelligence.</p>
-          </div>
-          <div class="footer-links">
-            <a
-              href="https://github.com/inderchauhan76/indr.dev"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub <Icon name="arrow" size={14} />
-            </a>
-            <a href="/rss.xml">
-              RSS <Icon name="rss" size={14} />
-            </a>
-            <a href="/about/">About</a>
-          </div>
-        </div>
-        <div class="footer-bottom">
-          <span>© {new Date().getFullYear()} Inder Chauhan</span>
-          <span class="system-status">
-            <i class="live-dot"></i>
-            <span data-system-status>System status: Thinking.</span>
-          </span>
-          <div class="footer-controls">
-            <button data-motion-toggle aria-pressed="false">
-              Animations: on
-            </button>
-            <button
-              data-beta-easter
-              class="version"
-              title="Every version is a beginning"
-            >
-              v0.2.0 / beta
-            </button>
-          </div>
-        </div>
-      </footer>)}
+      <footer class="reading-footer" data-pagefind-ignore>
+        <a href="/writing/">All articles</a>
+        {Astro.url.pathname.startsWith('/about') ? (
+          <span>&copy; {new Date().getFullYear()} Inder Chauhan</span>
+        ) : (
+          <a href="/about/">About Me</a>
+        )}
+        <button data-motion-toggle aria-pressed="false">Animations</button>
+      </footer>
     </div>
     <dialog
       id="search-dialog"
@@ -189,5 +140,5 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 </html>
 
 <style>
-.reading-footer {border-top:1px solid var(--line);padding:1.5rem 0;display:flex;gap:1.5rem;font-size:.9rem;color:var(--muted)}
+.reading-footer {border-top:1px solid var(--line);padding:1.5rem 0;display:flex;flex-wrap:wrap;gap:1.5rem;font-size:.9rem;color:var(--muted)}
 </style>
