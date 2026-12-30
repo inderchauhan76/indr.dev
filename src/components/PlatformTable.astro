@@ -2,7 +2,7 @@
 interface Props {
   heading: string;
   columns: string[];
-  rows: string[][];
+  rows: (string | {label:string; url:string})[][];
 }
 const {heading, columns, rows} = Astro.props;
 ---
@@ -11,9 +11,9 @@ const {heading, columns, rows} = Astro.props;
   <tbody>
     {rows.map(([name, ...cells]) => (
       <tr>
-        <th scope="row">{name}</th>
+        <th scope="row">{typeof name === 'string' ? name : <a href={name.url}>{name.label}</a>}</th>
         {cells.map((detail, index) => (
-          <td><span aria-hidden="true">{columns[index + 1]}</span>{detail}</td>
+          <td><span aria-hidden="true">{columns[index + 1]}</span>{typeof detail === 'string' ? detail : <a href={detail.url}>{detail.label}</a>}</td>
         ))}
       </tr>
     ))}
@@ -25,6 +25,12 @@ const {heading, columns, rows} = Astro.props;
   .coverage th {font-weight:700}
   .coverage thead {background:var(--panel)}
   .coverage span {display:none}
+  .coverage a {color:var(--accent);text-underline-offset:.18em}
+  .coverage th,.coverage td {vertical-align:top;text-align:left}
+  @media(min-width:960px) {
+    table.coverage {width:min(91vw,940px);max-width:none;position:relative;left:50%;transform:translateX(-50%);font-size:.98rem}
+    .coverage th:first-child {width:24%}
+  }
   @media (max-width: 720px) {
     .coverage thead {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
     .coverage tbody, .coverage tr, .coverage th {display:block}

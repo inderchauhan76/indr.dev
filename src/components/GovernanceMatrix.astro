@@ -1,6 +1,29 @@
 ---
 const vendors = ['Microsoft', 'AWS', 'Google Cloud', 'IBM', 'ServiceNow'];
 const sources = {
+  shadow:'https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-shadow-ai',
+  wat:'https://www.ibm.com/new/announcements/ai-asset-discovery-in-watsonx-governance',
+  msaudit: 'https://learn.microsoft.com/en-us/purview/ai-agent-365',
+  awsaudit: 'https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/registry-cloudtrail.html',
+  gaudit: 'https://docs.cloud.google.com/agent-registry/audit-logging',
+  ibmaudit: 'https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=instance-auditing-logs',
+  snaudit: 'https://www.servicenow.com/community/si-control-tower-articles/ai-gateway-faq/ta-p/3587429',
+  msev: 'https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-overview',
+  aev: 'https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/built-in-evaluators-overview.html',
+  gev: 'https://docs.cloud.google.com/gemini/platform/optimize/evaluation/evaluate-agents',
+  iev: 'https://www.ibm.com/new/announcements/new-in-ibm-watsonx-orchestrate-cross-platform-agent-discovery-custom-evaluation-and-agentops-agent-goes-ga',
+  sev: 'https://www.servicenow.com/docs/r/intelligent-experiences/mon-ai-monitor-external-ai-system.html',
+  acase: 'https://docs.aws.amazon.com/securityhub/latest/userguide/jiracloud-view-ticket.html',
+  gcase: 'https://docs.cloud.google.com/chronicle/docs/soar/investigate/working-with-cases/cases-overview',
+  icase: 'https://www.ibm.com/docs/en/watsonx/w-and-w/2.3.x?topic=components-operational-risk-management-workflows',
+  sninv: 'https://www.servicenow.com/docs/r/zurich/intelligent-experiences/aict-discovering-ai-assets.html',
+  ar: 'https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/registry-key-capabilities.html',
+  gm: 'https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-registry/versioning',
+  im: 'https://www.ibm.com/docs/en/watsonx/w-and-w/2.3.x?topic=case-tracking-external-models',
+  mm: 'https://learn.microsoft.com/en-us/azure/defender-for-cloud/identify-ai-workload-model',
+  gext: 'https://docs.cloud.google.com/gemini/platform/govern/gateways/cross-cloud/overview',
+  gr: 'https://docs.cloud.google.com/agent-registry/register-agents',
+  am: 'https://docs.aws.amazon.com/sagemaker/latest/dg/model-registry-models.html',
   ms: 'https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms',
   registry: 'https://learn.microsoft.com/en-us/microsoft-365/admin/manage/agent-registry',
   local: 'https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-local',
@@ -43,41 +66,50 @@ type Row = [string, Cell, Cell, Cell, Cell, Cell];
 const gap: Cell = ['gap','Unverified'];
 const groups: {name:string; rows:Row[]}[] = [
   {name:'Inventory and reach', rows:[
-    ['Agent discovery', ['core','Copilot Studio','registry'], ['core','AgentCore Runtime','fleet'], ['core','Supported projects','google'], ['core','AI Gateway scan','import'], ['extra','AI Discovery','sn']],
-    ['Central inventory', ['core','Agent registry','registry'], ['core','Agent Registry','aws'], ['core','Agent Registry','google'], ['core','Orchestrate','ibm'], ['core','AI inventory','sn']],
-    ['Cross-cloud discovery', ['preview','Cloud connectors','ms'], ['extra','Endpoint sync','aws'], ['preview','External Kubernetes','cross'], ['core','Scan and import','import'], ['extra','Cloud traces','trace']],
-    ['Unregistered agents', ['extra','Known local apps','local'], ['preview','Continuum on EKS','fleet'], gap, gap, ['extra','Shadow AI Detection','sn']],
-    ['Developer devices', ['extra','Defender + Intune','local'], gap, gap, gap, ['extra','Shadow AI Detection','sn']],
-    ['Self-hosted agents', ['extra','Agent 365 SDK','sdk'], ['extra','Publish via API','aws'], ['extra','Register endpoint','google'], ['extra','External API','custom'], ['extra','Send traces','trace']],
-    ['Self-hosted model discovery', gap, ['extra','Security Hub on EC2 / ECR','inspector'], gap, gap, gap],
+    ['Agent discovery', ['core','Copilot Studio','registry'], ['core','AgentCore Runtime','fleet'], ['core','Supported projects','google'], ['core','AI Gateway scan','import'], ['extra','AI Discovery','sninv']],
+    ['Central inventory', ['core','Agent registry','registry'], ['core','Agent Registry','aws'], ['core','Agent Registry','google'], ['core','Orchestrate','ibm'], ['core','AI inventory','sninv']],
+    ['External inventory feeds', ['preview','Cloud connectors','ms'], ['extra','Published records','ar'], ['preview','External Kubernetes (limited)','gext'], ['core','Scan and import','import'], ['extra','Discovery connectors','sninv']],
+    ['Find unregistered agents', ['preview','Unknown traffic (grouped)','shadow'], ['preview','Continuum on EKS','fleet'], gap, ['extra','AI Asset Discovery','wat'], ['extra','Shadow AI Detection','sn']],
+    ['Developer devices', ['extra','Defender discovery','local'], gap, gap, gap, ['extra','Shadow AI on endpoints','sn']],
+    ['Self-hosted agents', ['extra','Agent 365 SDK','sdk'], ['extra','Publish a record','ar'], ['extra','Register an agent','gr'], ['extra','External API','custom'], ['extra','Send traces','trace']],
+    ['Model inventory', ['extra','Defender CSPM','mm'], ['extra','SageMaker registry','am'], ['extra','Model Registry','gm'], ['extra','External model records','im'], ['extra','AI assets','sninv']],
+    ['Scan machines or images for installed models', gap, ['extra','Security Hub on EC2 / ECR','inspector'], gap, gap, gap],
   ]},
   {name:'Identity and protection', rows:[
     ['Agent identity', ['extra','Entra Agent ID','entra'], ['core','AgentCore Identity','aws'], ['core','Agent Identity','gateway'], ['core','Agent Identity','verify'], ['extra','Identity mapping','identities']],
     ['Access control', ['extra','Entra policies','entra'], ['core','AgentCore Identity','aws'], ['core','IAM policies','gateway'], ['extra','IBM Verify','verify'], ['core','MCP clients','mcp']],
-    ['Runtime enforcement', ['preview','Bedrock network rules','ms'], ['core','AgentCore Policy','cedar'], ['core','Agent Gateway','gateway'], ['core','AI Gateway','import'], ['core','MCP tool access','mcp']],
+    ['Runtime enforcement', ['preview','Bedrock network rules (private)','ms'], ['core','AgentCore Policy','cedar'], ['core','Agent Gateway','gateway'], ['core','AI Gateway','import'], ['core','MCP tool access','mcp']],
     ['MCP and tools', ['extra','Tools Gateway','tools'], ['core','AgentCore Gateway','aws'], ['core','Agent Gateway','gateway'], ['core','Tool controls','controls'], ['core','AI Gateway','mcp']],
     ['Prompt or output filters', ['extra','Defender local protection','local'], ['extra','Bedrock Guardrails','guard'], ['extra','Model Armor','armor'], ['core','Guardrails','controls'], ['extra','MCP data checks','filter']],
     ['Sensitive data', ['preview','Purview policies','purview'], ['extra','Bedrock Guardrails','guard'], ['extra','Model Armor','armor'], ['core','Redaction','controls'], ['core','Sensitivity checks','filter']],
   ]},
   {name:'Operations and accountability', rows:[
     ['Activity monitoring', ['preview','Connector logs','ms'], ['core','Observability','aws'], ['extra','Cloud Logging','logs'], ['core','Run tracking','ibm'], ['extra','Trace connections','trace']],
-    ['Cost and usage', ['preview','Business Analytics','spend'], ['core','Fleet view','fleet'], ['preview','Token budgets','gateway'], ['core','Token usage','ibm'], ['extra','Cost framework','cost']],
+    ['Cost and usage', ['preview','Business Analytics','spend'], ['preview','Fleet view','fleet'], ['preview','Token budgets','gateway'], ['core','Token usage','ibm'], ['extra','Cost framework','cost']],
     ['Risk review', ['preview','Agent risk','registry'], ['core','Fleet risk signals','fleet'], ['extra','Security Command Center','findings'], ['extra','watsonx.governance','risk'], ['extra','AI Risk and Compliance','sn']],
-    ['Incident case handling', ['preview','Defender XDR','defender'], gap, gap, gap, ['extra','AI Case Management','sn']],
-    ['Isolation or retirement', ['preview','Lifecycle actions','ms'], ['core','Runtime quarantine','fleet'], ['core','Reroute traffic','containment'], ['core','Revoke identity','verify'], ['extra','Containment connections','kill']],
+    ['Audit evidence', ['extra','Purview interactions','msaudit'], ['extra','CloudTrail registry calls','awsaudit'], ['extra','Registry audit logs','gaudit'], ['extra','Platform audit events','ibmaudit'], ['extra','MCP transactions','snaudit']],
+    ['Agent evaluation', ['extra','Foundry evaluations','msev'], ['core','Built-in evaluators','aev'], ['extra','Agent evaluation','gev'], ['core','Custom evaluators','iev'], ['extra','External scoring','sev']],
+    ['Incident case handling', ['preview','Defender XDR','defender'], ['extra','Security Hub + Jira','acase'], ['extra','Google SecOps','gcase'], ['extra','Governance incident workflow','icase'], ['extra','AI Case Management','sn']],
+    ['Isolation or retirement', ['preview','Source-specific actions','ms'], ['core','Runtime quarantine','fleet'], ['core','Reroute traffic','containment'], ['core','Revoke identity','verify'], ['extra','Containment connections','kill']],
   ]},
 ];
 ---
 
 <section class="matrix" aria-label="Compare agent governance tools">
   <div class="filters" hidden>
-    <label>Platform
+    <label>Stack
       <select>
         <option value="all">All five vendors</option>
         {vendors.map(name => <option>{name}</option>)}
       </select>
     </label>
-    <label><input type="checkbox" /> Show rows with unverified coverage only</label>
+    <label>Area
+      <select data-area>
+        <option value="all">All capabilities</option>
+        {groups.map(group => <option>{group.name}</option>)}
+      </select>
+    </label>
+    <label><input type="checkbox" /> Only unverified coverage</label>
     <output aria-live="polite"></output>
   </div>
   <div class="legend">
@@ -86,7 +118,7 @@ const groups: {name:string; rows:Row[]}[] = [
   <table aria-label="Enterprise agent governance capabilities">
     <thead><tr><th scope="col">Capability</th>{vendors.map(name => <th scope="col" data-vendor={name}>{name}</th>)}</tr></thead>
     {groups.map(group => (
-      <tbody>
+      <tbody data-group={group.name}>
         <tr><th class="group" colspan="6" scope="rowgroup">{group.name}</th></tr>
         {group.rows.map(([name,...cells]) => (
           <tr data-row>
@@ -122,6 +154,7 @@ const groups: {name:string; rows:Row[]}[] = [
   .matrix thead th {position:sticky;top:0;background:var(--panel);z-index:1}
   .matrix .group {color:var(--accent);background:var(--tint);padding:.6rem;font-size:.95rem}
   .matrix tbody tr:hover {background:var(--panel)}
+  .matrix td {overflow-wrap:anywhere}
   .matrix td a,.matrix .missing,.legend span {display:inline-flex;align-items:baseline;gap:.35rem}
   .matrix td a {color:var(--text);text-decoration:none}
   .matrix td a:hover {text-decoration:underline}
@@ -147,11 +180,14 @@ const groups: {name:string; rows:Row[]}[] = [
     .filters,.legend {padding-inline:.7rem}
     .filters {align-items:flex-start;flex-direction:column}
     output {margin-left:0}
+    label,select {max-width:100%;min-width:0}
+    select {font-size:.85rem}
   }
 </style>
 <script>
   for (const matrix of document.querySelectorAll<HTMLElement>('.matrix')) {
     const vendor = matrix.querySelector('select')!;
+    const area = matrix.querySelector<HTMLSelectElement>('[data-area]')!;
     const gaps = matrix.querySelector('input')!;
     const output = matrix.querySelector('output')!;
     matrix.querySelector<HTMLElement>('.filters')!.hidden = false;
@@ -164,12 +200,12 @@ const groups: {name:string; rows:Row[]}[] = [
       for (const group of matrix.querySelectorAll('tbody')) {
         group.querySelector('th')!.colSpan = all ? 6 : 2;
         for (const row of group.querySelectorAll<HTMLTableRowElement>('[data-row]')) {
-          row.hidden = gaps.checked && !row.querySelector('td[data-status=gap]:not([hidden])');
+          row.hidden = (area.value !== 'all' && group.dataset.group !== area.value) || (gaps.checked && !row.querySelector('td[data-status=gap]:not([hidden])'));
           if (!row.hidden) count++;
         }
         group.hidden = !group.querySelector('[data-row]:not([hidden])');
       }
-      output.value = count + (count === 1 ? ' capability' : ' capabilities');
+      output.value = count ? count + (count === 1 ? ' capability' : ' capabilities') : 'No unverified entries for this selection.';
     }
     matrix.addEventListener('change', filter);
     filter();

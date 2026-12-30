@@ -1,11 +1,11 @@
 ---
-title: "Enterprise AI agent governance platforms compared – which one fits your organisation?"
-description: "Compare five platforms for agent discovery, identity, monitoring and enforcement, including IBM watsonx Orchestrate and ServiceNow."
-summary: "One team needs to find agents across clouds and laptops. Another needs to stop an unauthorised refund. Use the decision tree and capability matrix to see which tools you can combine and where you still need a control."
+title: "Enterprise AI governance tools compared – which stack fits your organisation?"
+description: "Compare Microsoft, AWS, Google Cloud, IBM, ServiceNow and open-source tools for governing AI agents and models across clouds, data centres and laptops."
+summary: "When AI agents and large language models (LLMs) run across clouds, private data centres and developers’ laptops, who can see them all? Choosing a governance stack means knowing what each tool can discover, which actions it can stop and where your organisation is still exposed."
 date: 2026-12-29
 updated: 2026-12-31
 category: "Enterprise Architecture"
-tags: ["AI Governance", "AgentCore", "Agent 365", "Multi-cloud"]
+tags: ["AI Governance", "AgentCore", "Agent 365", "Multi-cloud", "Open source"]
 cover: "/images/pip-cloud-detective.svg"
 draft: false
 ---
@@ -16,123 +16,158 @@ import AgentSequence from '../../components/AgentSequence.astro';
 import PlatformTable from '../../components/PlatformTable.astro';
 import Term from '../../components/Term.astro';
 
-## Where should you start?
+## What does an organisation need to govern?
 
-Imagine a retailer using AWS and Google Cloud. Developers also run assistants on laptops, and a private language model handles customer enquiries. Finance wants to know which assistants can issue refunds and who approved each payment.
+A model generates a response. An agent can act on it. If three agents use the same model, only one might need permission to change a production system. A list of models alone won’t tell you which one has that access.
 
-Start with one refund request. A <Term label="gateway" meaning="A service that can inspect a request before forwarding it to a tool or business system." /> can stop a call that passes through it. A <Term label="trace" meaning="A record of the steps in a request, including the tools called and the results they returned." /> helps explain the decision afterwards. The retailer needs both.
-
-<GovernanceTree />
-
-## Which platform should you shortlist?
+[Compare stacks](#enterprise-governance-capability-matrix) · [Decision tree](#which-ai-governance-stack-fits-your-organisation) · [Cross-platform monitoring](#can-one-platform-monitor-the-others) · [Open source](#can-open-source-tools-cover-the-same-capabilities) · [Microsoft example](#how-would-this-work-with-microsoft)
 
 <PlatformTable
-  heading="Where to start a pilot"
-  columns={['Platform', 'Start here if…', 'First thing to verify']}
+  heading="Governance requirements and practical checks"
+  columns={['Capability','Why it matters','A quick check']}
   rows={[
-    ['Microsoft Agent 365', 'IT needs one inventory across Microsoft, other clouds and managed devices.', 'Which connectors and endpoint controls cover your agents?'],
-    ['Amazon Bedrock AgentCore', 'Your agents use AWS tools and you need rules on individual calls.', 'Do tool calls pass through AgentCore Gateway?'],
-    ['Google Cloud · Gemini Enterprise Agent Platform', 'You want central policies for agents and services across Google Cloud projects.', 'Which incoming and outgoing routes use Agent Gateway?'],
-    ['IBM watsonx Orchestrate', 'You want to import agents from several clouds into one operating environment.', 'Which calls pass through IBM’s AI Gateway after import?'],
-    ['ServiceNow Super Intelligence Control Tower', 'You want an AI asset inventory connected to operational and security reviews.', 'Which agents supply traces and which tools use AI Gateway?'],
+    ['Discovery and registration','Find what is running and record who owns it. Include models, agents and tools.','Can you spot a new coding assistant that nobody registered?'],
+    ['Identity and permissions','Distinguish the agent from the person using it. Limit what each can do.','Can a support agent read a ticket without closing it?'],
+    ['Data protection and enforcement','Prevent sensitive data leaving the organisation and stop unauthorised actions.','Can the agent send source code to an external model?'],
+    ['Monitoring and audit','See failures and costs as they change. Keep evidence for later investigation.','Can you link a change to the caller, model version and policy decision?'],
+    ['Risk and evaluation','Decide which uses need approval and retest behaviour after a change.','Does a new model still respect the access rules?'],
+    ['Containment and recovery','Limit damage and restore a known working version safely.','Can you isolate one agent, fix it and verify the result before re-enabling it?'],
+  ]}
+/>
+
+## Which governance stacks should you shortlist?
+
+I’d start with these five stacks for organisations running AI across several environments. Each combines products that may require separate licences. The comparison focuses on operational controls for agents and models. Legal obligations and acceptance of business risk still need named owners.
+
+<PlatformTable
+  heading="Five starting points and where to supplement each stack"
+  columns={['Stack','Best starting point','Where to add a control']}
+  rows={[
+    ['Microsoft','Agent 365 for inventory, Entra for identity, Defender for endpoints and Purview for data and audit.','Keep tool permissions in the source cloud when a connector can only report activity.'],
+    ['AWS','AWS Agent Registry and Amazon Bedrock AgentCore for agents, tools and runtime policy.','Add an endpoint scanner for developers’ laptops. Use Security Hub and Inspector for supported AWS workloads.'],
+    ['Google Cloud','Gemini Enterprise Agent Platform with Agent Registry, Agent Gateway and Model Armor for access and content checks.','Check eligibility for cross-cloud Kubernetes support. Keep local controls for uncovered clusters.'],
+    ['IBM','watsonx Orchestrate for importing and operating agents, with watsonx.governance for risk reviews.','Check whether agents can call tools directly without passing through the IBM gateway.'],
+    ['ServiceNow','Super Intelligence Control Tower for asset ownership, risk and incident workflows.','Connect trace sources and use AI Gateway or the source platform to block tool calls.'],
   ]}
 />
 
 ## Enterprise governance capability matrix
 
-Select a vendor to check your existing setup. Each linked cell opens the vendor’s documentation. The comparison includes companion products, so check licences and deployment requirements before shortlisting.
+A <Term label="registry" meaning="A searchable inventory of known agents, tools or models. Inclusion does not prove that the asset is active or approved." /> records what exists. A <Term label="gateway" meaning="A service that checks a request against policy before forwarding it to a model or tool." /> can block traffic it handles. A <Term label="trace" meaning="A record of the steps in a request, including model and tool calls and any errors." /> helps explain what happened. MCP stands for Model Context Protocol, a way for agents to call tools.
 
-- **Documented** means the product provides the named capability for supported workloads.
-- **Integration** means another component, a configured data feed or explicit registration is needed.
-- **Preview** flags a pre-release feature or scenario.
-- **Unverified** means I couldn’t establish that capability for the named platform from the sources reviewed. Ask for a demonstration before counting it as covered.
+Choose a stack or an area below. Select any linked entry for its source. **Documented** covers the named product and workload. **Integration** requires another component or data feed. **Preview** includes restricted releases. **Unverified** means I couldn’t confirm coverage in the documentation reviewed.
 
 <GovernanceMatrix />
 
-### Three distinctions that matter
+**Where might you need another tool?**
 
-- **Finding an agent versus finding a model.** A private large language model (LLM) may serve several agents. AWS Security Hub uses Amazon Inspector to identify supported models on EC2 instances and in ECR container images. For servers in your own data centre, verify coverage against the models actually deployed.
-- **Registering versus discovering.** AWS accepts published records and endpoint sync. Google offers automatic registration on external Kubernetes clusters in limited preview. Microsoft’s preview connectors read supported agent records. Test what happens when a developer skips registration.
-- **Blocking traffic versus approving a payment.** The Model Context Protocol (MCP) lets agents call tools. A gateway may restrict the tools an agent can reach. A refund limit also needs a check on the amount before money moves.
+- **Developer machines.** [Netskope Client AI Discovery](https://docs.netskope.com/en/netskope-client-ai-discovery) can scan for known local agents, models, editor extensions and tool servers. Compare the results with software you deliberately installed on a test laptop.
+- **Custom agents.** [Wiz AI Security Agent](https://www.wiz.io/blog/introducing-wiz-ai-security-agent) can inspect code and self-hosted environments for AI components. Check the findings against live workloads before treating them as active agents.
+- **Private models.** [AWS Inspector and Security Hub](https://aws.amazon.com/about-aws/whats-new/2026/07/aws-security-hub-ai/) can identify supported software on EC2 and in ECR images. An image can sit unused. For on-premises systems, match the model version in each live service to the approved inventory.
 
-## How does an agent get into the inventory?
+<span id="where-should-you-start"></span>
+## Which AI governance stack fits your organisation?
 
-Consider a support assistant that can issue refunds. A <Term label="registry" meaning="A searchable catalogue of agents and their source platforms. A record can exist even when the agent is idle." /> can fill up through a scheduled scan, an explicit registration or evidence of a running agent. Each approach can miss something. For example, an agent that has never run may have no activity records.
+Start with the environments you run. Choose one inventory that owners will maintain, then add controls wherever agents can act.
 
-<AgentSequence
-  participants={['IT admin','Connector','Cloud API','Registry','Reviewer']}
-  messages={[
-    {label:'Select account and scope',target:1,tone:'identity'},
-    {label:'List accessible agents',start:1,target:2,tone:'aws'},
-    {label:'Agent IDs and metadata',start:1,target:2,reply:true,tone:'aws'},
-    {label:'Add or refresh records',start:1,target:3,tone:'google'},
-    {label:'Confirm sync',start:1,target:3,reply:true,tone:'google'},
-    {label:'Search for refund agents',start:3,target:4,reverse:true,tone:'save'},
-    {label:'Matching records',start:3,target:4,reply:true,reverse:false,tone:'save'}
-  ]}
-  heading="What the reviewer learns"
-  outcomes={['The support assistant exists in the connected account.', 'Its authority to issue a refund still needs testing.']}
-  caption="UML sequence 1 · A connector-based inventory sync. Read downwards. Solid arrows are requests and dashed arrows are replies. The connector already has read access. The assistant can appear here before anyone requests a refund."
-/>
+<GovernanceTree />
 
-## Can the platform stop a refund?
+## Can one platform monitor the others?
 
-Our retailer allows a support assistant to refund up to USD 100. A customer requests USD 900. The retailer requires a manager’s approval before the money moves.
-
-AWS documents a refund example using Cedar, its policy language. A rule at AgentCore Gateway can evaluate the amount supplied to a tool. The other platforms expose different controls. A network rule that lets an assistant reach the payments service may allow both a small refund and a large one.
-
-Here’s how I’d design the check for this retailer. The payments service validates approval again so the rule still holds when a request arrives by another route.
-
-<AgentSequence
-  participants={['Support agent','Gateway','Policy','Payments','Audit log']}
-  messages={[
-    {label:'Refund $900',target:1,tone:'aws'},
-    {label:'Check approval',start:1,target:2,tone:'aws'},
-    {label:'Deny · approval missing',start:1,target:2,reply:true,tone:'aws'},
-    {label:'Log denial and request ID',start:1,target:4,tone:'identity'},
-    {label:'Approval required',target:1,reply:true,tone:'aws'},
-    {label:'Retry with approval',target:1,tone:'google'},
-    {label:'Validate approval',start:1,target:2,tone:'google'},
-    {label:'Allow',start:1,target:2,reply:true,tone:'google'},
-    {label:'Forward approved refund',start:1,target:3,tone:'save'},
-    {label:'Log refund',start:3,target:4,tone:'save'},
-    {label:'Receipt',start:1,target:3,reply:true,tone:'save'},
-    {label:'Return receipt',target:1,reply:true,tone:'save'}
-  ]}
-  heading="Expected result"
-  outcomes={['First attempt · denied before the payments service is called.', 'Approved retry · one refund and a receipt.']}
-  caption="UML sequence 2 · Illustrative design. Between attempts a manager approves this order and amount. The payments service checks that approval and prevents duplicate refunds."
-/>
-
-## What would I test before buying?
+**Can Microsoft govern Gemini?** Agent 365 can discover supported Gemini Enterprise agents and collect activity when configured. A direct call to the Gemini model API may leave no Gemini Enterprise agent record. Microsoft’s connector currently provides no runtime policy enforcement for Google agents.
 
 <PlatformTable
-  heading="Acceptance tests for the same refund assistant"
-  columns={['Test', 'Action', 'Evidence to collect']}
+  heading="Cross-platform monitoring and its limits"
+  columns={['Monitoring stack','What becomes visible','What still needs attention']}
   rows={[
-    ['Discovery', 'Deploy a second assistant in another account.', 'Registry entry, source account and time until discovery.'],
-    ['Monitoring', 'Send a permitted $50 refund in a test environment.', 'Link the agent run to the payment receipt using a request ID.'],
-    ['Enforcement', 'Request $900 without approval through every permitted route.', 'A denial on each route and zero payments in the ledger.'],
-    ['Recovery', 'Approve the $900 request and retry it twice.', 'One payment, one receipt and a record of the duplicate attempt.']
+    [{label:'Agent 365 → Google',url:'https://learn.microsoft.com/en-us/microsoft-agent-365/admin/third-party-agent-observability'},'Preview. Gemini Enterprise needs usage logs and traces linked to BigQuery. Vertex AI Agent Engine uses a separate connector and exported traces.','Gemini activity can take 15 minutes or more to appear. Enforce access in Google Cloud or the target service.'],
+    [{label:'Agent 365 → AWS',url:'https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms-amazon-bedrock'},'Preview. Discovery supports federation. Activity collection needs stored credentials and either Classic traces or AgentCore logs with CloudWatch Transaction Search.','Bedrock network controls are in private preview. Keep tool rules in AWS. Agent 365 cannot suspend or resume Bedrock agents.'],
+    [{label:'AWS → external agents',url:'https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability-get-started.html'},'AgentCore Observability can receive telemetry from agents hosted outside AgentCore when teams configure the export.','Agents that send no data can be invisible. An exported trace grants no control over its host.'],
+    [{label:'Google → external clusters',url:'https://docs.cloud.google.com/gemini/platform/govern/gateways/cross-cloud/observability'},'Limited preview. Agent Gateway can report traffic, policy decisions and traces from connected clusters such as EKS, AKS and on-premises OpenShift.','Check routes that bypass the gateway. This does not scan every laptop or hosted AI service.'],
+    [{label:'IBM → other platforms',url:'https://www.ibm.com/new/announcements/new-in-ibm-watsonx-orchestrate-expanded-third-party-agent-management-and-agent-identities'},'Orchestrate can discover and import agents from AgentCore, Microsoft Foundry and Google’s agent platform. Inspect runs handled through IBM.','Verify whether direct calls made outside Orchestrate appear in your logs or encounter its policies.'],
+    [{label:'ServiceNow → cloud traces',url:'https://www.servicenow.com/docs/r/zurich/intelligent-experiences/aict-configuring-trace-connections.html'},'Trace connections collect supported activity from AWS, Google Cloud and Azure.','Collecting traces does not put AI Gateway in the request path. Configure enforcement separately.'],
   ]}
 />
+
+The practical limit is different for each connection. Ask the vendor to show the same agent in the inventory, its last tool call and the policy that would deny that call. Those are three separate tests.
+
+## Can open-source tools cover the same capabilities?
+
+Open-source projects cover many of these tasks. You’ll need to connect identities, logs and incident records across them.
+
+<PlatformTable
+  heading="Open-source governance tools and remaining work"
+  columns={['Capability','Open-source option','What you still own']}
+  rows={[
+    ['Discovery across laptops and servers',{label:'Agent Governance Toolkit · Agent Discovery',url:'https://github.com/microsoft/agent-governance-toolkit/blob/main/agent-governance-python/agent-discovery/README.md'},'Run process and configuration scans on authorised hosts. Reconcile findings with cloud APIs and the registry.'],
+    ['Agent registration and tool inventory',{label:'agentregistry',url:'https://github.com/agentregistry-dev/agentregistry'},'Publish approved agents, skills and tool servers. Assign owners and remove stale records.'],
+    ['Model file checks',{label:'ModelScan',url:'https://github.com/protectai/modelscan'},'Scan known directories for unsafe model files. Verify which versions are actually serving requests.'],
+    ['Model inventory and versions',{label:'MLflow Model Registry',url:'https://mlflow.org/docs/latest/ml/model-registry/'},'Register approved versions and compare them with deployments across environments.'],
+    ['Workload identity',{label:'SPIRE',url:'https://spiffe.io/docs/latest/spire-about/spire-concepts/'},'Map workload identities to agents. Record the user separately when an agent acts on their behalf.'],
+    ['Access and tool enforcement',{label:'agentgateway',url:'https://github.com/agentgateway/agentgateway/blob/main/examples/mcp-authorization/README.md'},'Route Model Context Protocol (MCP) tool calls through the gateway. Block direct paths that bypass it.'],
+    ['Input, output and data protection',{label:'NeMo Guardrails',url:'https://github.com/NVIDIA-NeMo/Guardrails'},'Define sensitive data rules and test for leaks in real application flows.'],
+    ['Monitoring, cost and evaluation',{label:'Langfuse core',url:'https://github.com/langfuse/langfuse'},'Instrument agents, supply model pricing and maintain test cases. Check which features require a commercial licence.'],
+    ['Policy decisions and audit',{label:'Open Policy Agent',url:'https://www.openpolicyagent.org/docs/management-decision-logs'},'Enforce decisions in the calling service. Mask sensitive inputs and retain logs alongside the actual result.'],
+    ['Risk review',{label:'OWASP pytm',url:'https://github.com/OWASP/pytm'},'Model threats, assign a risk owner and record approval decisions separately.'],
+    ['Incident management',{label:'DFIR-IRIS',url:'https://docs.dfir-iris.org/latest/operations/alerts/'},'Route alerts into cases. Assign responsibility for investigation and containment.'],
+    ['Isolation and recovery',{label:'Kubernetes Deployments',url:'https://kubernetes.io/docs/concepts/workloads/controllers/deployment/'},'Revoke access separately. Roll back the workload, check the model and data, then retest before reopening access.'],
+  ]}
+/>
+
+## How would this work with Microsoft?
+
+Suppose an engineering team uses a Gemini Enterprise agent to summarise support tickets. Developers also use local coding assistants. The organisation wants to find both and prevent unauthorised changes to tickets.
+
+### Find the agent and register it
+
+The cloud administrator grants Agent 365 read access to selected Google projects. The preview connector reads agent metadata through Google’s Discovery Engine API. The Microsoft 365 <Term label="agent registry" meaning="A searchable inventory of known agents and their source platforms. An entry can exist without any activity logs." /> now has a record for the support team to review.
+
+<AgentSequence
+  participants={['Admin','Agent 365','Google API','Registry','IT team']}
+  messages={[
+    {label:'Choose Google projects',target:1,tone:'identity'},
+    {label:'List agents in scope',start:1,target:2,tone:'google'},
+    {label:'Return IDs and details',start:1,target:2,reply:true,tone:'google'},
+    {label:'Add or update records',start:1,target:3,tone:'save'},
+    {label:'Look up ticket agent',start:3,target:4,reverse:true,tone:'identity'},
+    {label:'Show source and ID',start:3,target:4,tone:'save'},
+  ]}
+  heading="What IT knows after synchronisation"
+  outcomes={['Known · The agent exists in a connected project.','Still to verify · Who can change a ticket and which calls are logged?']}
+  caption="Simplified discovery flow. The agent stays in Google Cloud. Activity collection and permissions are separate steps."
+/>
+
+### Monitor, enforce and recover
+
+What if the assistant is unknown? Microsoft’s [Global Secure Access preview](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-shadow-ai) groups traffic from unknown agents into one entry. IT can investigate the devices and destinations, but the entry doesn’t identify each agent.
+
+<PlatformTable
+  heading="Microsoft governance scenarios and evidence"
+  columns={['Situation','What the team does','How to verify it']}
+  rows={[
+    ['A developer installs an assistant','Use Defender for Endpoint Plan 2 to discover supported apps on enrolled Windows or macOS devices. Use Intune for supported Windows blocking.','Check the app and OS support list. Test whether the app can still launch after the policy arrives.'],
+    ['A ticket changes unexpectedly','Check Gemini usage logs and traces in Agent 365. Compare the time, identity and ticket ID with the ticket system’s audit history.','Confirm what the service actually changed. For supported Microsoft 365 interactions, search Purview Audit separately.'],
+    ['An agent tries to close a ticket','Give the agent read-only access in the ticket service. Reject writes there even when it calls the API directly.','Try to close a test ticket through both routes. Confirm each request fails and the ticket stays open.'],
+    ['An agent needs to be isolated','Revoke its ticket access. For a supported Copilot Studio agent, also block it in Microsoft 365 while the team investigates.','Check the original channel and any alternate credentials. Blocking an app can leave service permissions intact.'],
+    ['The owner wants to restore service','Fix the permissions and retest. Unblock the supported agent. Microsoft 365 also provides a 30-day restore window for eligible soft-deleted agents.','Verify one allowed read and one denied write. Reconcile earlier changes separately. Restoring an agent cannot undo its actions.'],
+  ]}
+/>
+
+**Check before deleting.** [Removing a Bedrock agent from its source through Agent 365](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms-amazon-bedrock) can permanently delete the AWS resource. The Microsoft 365 recovery window does not apply.
 
 ## My take
 
-I’d give one team responsibility for the inventory and each service owner responsibility for the actions their service allows. For this retailer, I’d pilot the following combination.
-
-- **Inventory.** Start with [Agent 365](/articles/microsoft-agent-365-multicloud-governance/) and Defender if IT already manages Microsoft devices. Reconcile the results against both cloud registries. If the organisation already runs its AI asset reviews in ServiceNow, I’d test Control Tower as the central inventory first. IBM is worth a pilot when teams also need to import and operate the agents together.
-- **Enforcement.** Use AgentCore Policy on AWS and Agent Gateway for the Google Cloud traffic they handle. Keep the approval check in the payments service so a direct call from a private agent faces the same rule.
-- **Evidence.** Link the gateway decision, private model version and payment receipt with a request ID. Send exceptions to the existing incident queue and reconcile usage with the cloud bills.
-
-I’d add a product only if it closes a gap the pilot exposes. My acceptance test is simple. Can Finance trace an approved refund from the agent to the ledger and show that every unapproved attempt left the balance unchanged?
+- I’d choose one inventory and give each agent a named owner.
+- In a Microsoft-managed organisation, I’d start with Agent 365 and Defender, then check what the cloud registries and laptops reveal.
+- I’d keep access rules close to the service that can change data, even if that means managing policies in several places.
+- Before buying, I’d ask the team to find an unknown agent, trace a request, block a write and restore safe access.
 
 ## References
 
-I reviewed vendor documentation on 31 December 2026. The diagram and refund tests illustrate a proposed architecture. The matrix links to individual product capabilities.
+The matrices link to the product documentation for each control. These guides explain the boundaries between platforms.
 
-- Microsoft — [Agent identities and identifiers](https://learn.microsoft.com/en-us/entra/agent-id/discovered-agents), [integration options](https://learn.microsoft.com/en-us/microsoft-agent-365/developer/choose-integration-option), [Connected platforms and runtime controls](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms) and [local agent discovery](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-local)
-- AWS — [AgentCore discovery and observability](https://aws.amazon.com/bedrock/agentcore/faqs/), [fleet view and quarantine](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-agent-registry-fleet-view-governance/) and [refund policy walkthrough](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-getting-started.html)
-- Google Cloud — [Agent Registry](https://docs.cloud.google.com/agent-registry/overview), [external registration](https://docs.cloud.google.com/gemini/platform/govern/agent-registry), [Agent Gateway](https://docs.cloud.google.com/gemini/platform/govern/gateways/agent-gateway-overview), [monitoring](https://docs.cloud.google.com/gemini/platform/govern/gateways/monitor-agent-gateway) and [cross-cloud support](https://docs.cloud.google.com/gemini/platform/govern/gateways/cross-cloud/overview)
-- IBM — [Cross-platform imports and policies](https://www.ibm.com/new/announcements/new-in-ibm-watsonx-orchestrate-expanded-third-party-agent-management-and-agent-identities) and [Trace Inspector](https://www.ibm.com/new/announcements/new-in-ibm-watsonx-orchestrate-cross-platform-agent-discovery-custom-evaluation-and-agentops-agent-goes-ga)
-- ServiceNow — [Trace connections](https://www.servicenow.com/docs/r/zurich/intelligent-experiences/aict-configuring-trace-connections.html) and [AI Gateway enforcement](https://www.servicenow.com/community/si-control-tower-articles/what-s-new-in-ai-gateway-v3-4-september-2026-release/ta-p/3587072)
+- Microsoft — [Connected platforms and runtime limits](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms), [Gemini Enterprise setup](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms-google-gemini-enterprise), [local agents](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-local) and [blocking and recovery](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-actions).
+- AWS — [Agent Registry fleet controls](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-agent-registry-fleet-view-governance/) and [AgentCore Policy](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-getting-started.html).
+- Google Cloud — [Cross-cloud gateway prerequisites and limitations](https://docs.cloud.google.com/gemini/platform/govern/gateways/cross-cloud/overview).
+- IBM — [External agents and run inspection](https://www.ibm.com/new/announcements/new-in-ibm-watsonx-orchestrate-cross-platform-agent-discovery-custom-evaluation-and-agentops-agent-goes-ga).
+- ServiceNow — [AI discovery and inventory](https://www.servicenow.com/docs/r/zurich/intelligent-experiences/aict-discovering-ai-assets.html) and [AI Gateway controls](https://www.servicenow.com/community/si-control-tower-articles/ai-gateway-faq/ta-p/3587429).

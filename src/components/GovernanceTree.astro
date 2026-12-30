@@ -1,21 +1,21 @@
 ---
 import {Cloud, Network, Server, Laptop, ShieldCheck, Database, GitBranch} from 'lucide-react';
 const inventory = [
-  {icon:Cloud, label:'One cloud', detail:'Start with its registry. Check every account and project.'},
-  {icon:Network, label:'Several clouds', detail:'Choose a shared inventory. Test Agent 365, IBM or ServiceNow against the native lists.'},
-  {icon:Server, label:'Private infrastructure', detail:'Register custom agents and reconcile model endpoints with deployment records.'}
+  {icon:Cloud, label:'One cloud', detail:'Start with the native registry. Compare its list with every account or project.'},
+  {icon:Network, label:'Several clouds', detail:'Test Agent 365, IBM or ServiceNow against each cloud’s own inventory.'},
+  {icon:Server, label:'Private infrastructure', detail:'Match registered agents and models to what runs in your clusters and data centres.'}
 ];
 const controls = [
-  {icon:Laptop, label:'Local assistants?', detail:'Add endpoint discovery. Check Defender or ServiceNow coverage for each app and OS.'},
-  {icon:ShieldCheck, label:'Sensitive actions?', detail:'Check tool calls at the gateway and enforce approvals in the business service.'},
+  {icon:Laptop, label:'Local assistants?', detail:'Check Defender or Netskope against the apps on a managed laptop.'},
+  {icon:ShieldCheck, label:'Sensitive actions?', detail:'Apply gateway rules and check permissions again in the service.'},
   {icon:Database, label:'Private models?', detail:'Log the model version, caller and request ID at the inference service.'}
 ];
 ---
 <figure class="tree">
-  <div class="root"><GitBranch size={20}/>Where do agents run?</div>
+  <div class="root"><GitBranch size={20}/>1 · Where do your agents run?</div>
   {[inventory,controls].map((branches,i) => (
     <div class:list={['level',{second:i === 1}]}>
-      {i === 1 && <div class="junction">Which extra checks apply?</div>}
+      {i === 1 && <div class="junction">2 · What else needs protection?</div>}
       <div class="branches">
         {branches.map(({icon: Icon, label, detail}) => (
           <div class="branch">
@@ -27,22 +27,39 @@ const controls = [
       </div>
     </div>
   ))}
-  <div class="result">Can you trace a request and stop a prohibited action?</div>
+  <div class="result">3 · Can you trace an allowed action and block a forbidden one?</div>
   <div class="answers">
-    <span><b>Yes</b> · Record the evidence and repeat after changes.</span>
+    <span><b>Yes</b> · Keep the evidence. Retest after changes.</span>
     <span><b>No</b> · Assign an owner, close the gap and retest.</span>
   </div>
-  <figcaption>Follow every branch that applies. A retailer using two public clouds and a private model would take both the multi-cloud and private infrastructure paths.</figcaption>
+  <figcaption>Follow every branch that applies. For AWS and on-premises OpenShift, combine the cloud registry with a check of the cluster deployments.</figcaption>
 </figure>
 <style>
   .tree {margin:1.4rem 0;color:var(--text);font:500 .95rem/1.38 'Red Hat Text',sans-serif;--wire:color-mix(in srgb,var(--text) 42%,var(--bg))}
+  @media(min-width:940px){.tree {width:min(92vw,960px);position:relative;left:50%;transform:translateX(-50%)}}
   .root,.junction,.result {display:flex;align-items:center;justify-content:center;gap:.6rem;text-align:center;background:#15334a;color:#fff;border-radius:.6rem;padding:.8rem;font-weight:700}
   .branches,.answers {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;position:relative;padding:22px 0}
   .branch,.answers span {position:relative;display:flex;flex-direction:column;gap:.45rem;padding:1rem .75rem;background:var(--panel);border:1px solid var(--line);border-radius:.55rem}
   .branch :global(svg),.answers b {color:var(--accent)}
+  .branch strong {font-size:1.03rem}
+  .branch {border-top:3px solid #3496bc}
+  .second .branch {border-top-color:#23a68c}
   .branch strong,.answers b {color:var(--text)}
+  @media(min-width:621px){
+    .branches,.answers {margin:0}
+    .branches::before,.branches::after,.answers::before {content:'';position:absolute;left:calc(16.666% - 4px);right:calc(16.666% - 4px);top:0;border-top:2px solid var(--wire)}
+    .branches::after {top:auto;bottom:0}
+    .answers::before {left:calc(25% - 3px);right:calc(25% - 3px)}
+    .root,.junction,.result {width:fit-content;margin:auto;position:relative;padding-inline:1.4rem}
+    .root,.junction,.result {margin-bottom:12px}
+    .junction,.result {margin-top:12px}
+    .branch::after {height:23px}
+    .answers span::before {height:22px}
+    .root::after,.junction::after,.result::after,.junction::before,.result::before {content:'';position:absolute;top:100%;left:50%;height:15px;border-left:2px solid var(--wire)}
+    .junction::before,.result::before {top:auto;bottom:100%}
+  }
   .branch span {font-size:.9rem}
-  .branch::before,.branch::after,.answers span::before {position:absolute;content:'';left:50%;height:22px;width:2px;background:var(--wire)}
+  .branch::before,.branch::after,.answers span::before {position:absolute;content:'';left:50%;height:25px;width:2px;background:var(--wire)}
   .branch::before,.answers span::before {bottom:100%}
   .branch::after {top:100%}
   .answers {grid-template-columns:1fr 1fr;padding-bottom:0}
@@ -90,6 +107,6 @@ const controls = [
         observer.unobserve(entry.target);
       }
     }
-  }, {threshold:0.25});
+  }, {threshold:0.12});
   document.querySelectorAll('.tree').forEach(tree => observer.observe(tree));
 </script>
