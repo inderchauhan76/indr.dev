@@ -1,7 +1,7 @@
 ---
 title: "Your first technical article"
 description: "Name the architecture question and the decision the reader can make."
-summary: "Open with one concrete scenario and your answer with enough context for a first-time reader."
+summary: "Summarise the article in the chosen editorial style."
 date: 2026-12-04
 tags: ["Architecture"]
 cover: "/images/pip-cloud-detective.svg" # Create a new topic-specific Pip scene and matching WebP still before publishing.
@@ -10,7 +10,7 @@ draft: true
 
 ## The problem
 
-Show who faces the decision and why it matters. Follow one realistic example to its outcome.
+Show who faces the decision and why it matters. Keep supplied examples in their original sections. Add a scenario only on explicit request.
 
 ## How it works
 

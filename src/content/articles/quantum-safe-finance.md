@@ -4,8 +4,11 @@ description: "What Visa, central banks and HSBC are doing to protect card purcha
 date: 2027-01-01T00:00:00+13:00
 category: Technology Experiments
 tags: [Finance, Post-quantum cryptography, Payment systems]
+cover: "/images/pip-quantum-payments.svg"
 draft: false
 ---
+
+![Pip checks a payment between banks.](/images/pip-quantum-payments.svg)
 
 A shopper taps a card for groceries. Two central banks move funds between accounts. A customer spends a digital coin without revealing which wallet withdrew it. All three are payments, but the receiver needs different evidence before accepting each one. That is why the financial industry is pursuing several routes to quantum-safe transactions. Visa is changing how systems connect to its network. Central banks have tested new signatures on transfer instructions. Digital-cash researchers are testing whether a merchant can accept a genuine coin while its owner remains private.
 
