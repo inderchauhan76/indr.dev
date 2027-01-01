@@ -90,7 +90,21 @@ Read across a row to see where one stack can govern AI agents. Read down a colum
 
 ## Can open-source tools cover the same capabilities?
 
-Open-source projects cover many of these tasks. You’ll need to connect identities, logs and incident records across them.
+Use the same five environments to find a tool for a missing control. Each rating covers the open-source feature shown. A cloud column includes workloads you run yourself. Access to a virtual machine or cluster does not give a tool access to a managed AI service.
+
+<HybridMatrix openSource />
+
+**Where I’d fill the gaps**
+
+- **Developer machines.** If a cloud registry misses local assistants, use Agent Discovery to check processes and configuration files. Confirm each match before adding it to the inventory.
+- **Private clusters.** AIOStack Community can surface active AI workloads on compatible Kubernetes nodes. For tool restrictions, route calls through agentgateway and check for direct connections that bypass it.
+- **Across clouds.** Send application traces to Langfuse and check sensitive actions with Open Policy Agent. A trace explains a call. The service must still reject a denied request.
+
+FlowAMP is an AWS sample that needs hardening. Its open-source licence does not cover the cost of the cloud services it uses.
+
+<details>
+<summary>More open-source options for identity, model inventory, risk and recovery</summary>
+
 
 <PlatformTable
   heading="Open-source governance tools and remaining work"
@@ -110,6 +124,8 @@ Open-source projects cover many of these tasks. You’ll need to connect identit
     ['Isolation and recovery',{label:'Kubernetes Deployments',url:'https://kubernetes.io/docs/concepts/workloads/controllers/deployment/'},'Revoke access separately. Roll back the workload, check the model and data, then retest before reopening access.'],
   ]}
 />
+
+</details>
 
 ## How would this work with Microsoft?
 
