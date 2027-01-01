@@ -1,74 +1,188 @@
 ---
-const gateway = 'https://docs.cloud.google.com/gemini/platform/govern/gateways/cross-cloud/overview';
-const stacks = [
-  {
-    vendor: 'Microsoft', product: 'Agent 365',
-    cells: [
-      ['Preview', 'Discover AWS and Google agents', 'https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms'],
-      ['Integrate', 'Add the SDK to private agents', 'https://learn.microsoft.com/en-us/microsoft-agent-365/developer/agent-365-sdk'],
-    ],
-  },
-  {
-    vendor: 'IBM', product: 'watsonx',
-    cells: [
-      ['Connect', 'Import agents from AWS, Microsoft and Google', 'https://www.ibm.com/new/announcements/new-in-ibm-watsonx-orchestrate-expanded-third-party-agent-management-and-agent-identities'],
-      ['Integrate', 'Register and evaluate external models', 'https://www.ibm.com/docs/en/watsonx/w-and-w/2.4.x?topic=case-tracking-external-models'],
-    ],
-  },
-  {
-    vendor: 'ServiceNow', product: 'Control Tower',
-    cells: [
-      ['Connect', 'Collect traces from AWS, Azure and Google', 'https://www.servicenow.com/docs/r/zurich/intelligent-experiences/aict-configuring-trace-connections.html'],
-      ['Integrate', 'Send private agent traces via API', 'https://www.servicenow.com/docs/r/intelligent-experiences/mon-ai-monitor-external-ai-system.html'],
-    ],
-  },
-  {
-    vendor: 'AWS', product: 'Agent Registry + AgentCore',
-    cells: [
-      ['Integrate', 'Publish external agents to the registry', 'https://aws.amazon.com/bedrock/agentcore/faqs/'],
-      ['Integrate', 'Export traces from self-hosted agents', 'https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability-get-started.html'],
-    ],
-  },
-  {
-    vendor: 'Google Cloud', product: 'Agent Gateway',
-    cells: [
-      ['Limited preview', 'Apply gateway policies on EKS and AKS', gateway],
-      ['Limited preview', 'Apply gateway policies on OpenShift', gateway],
-    ],
-  },
+const environments = ['AWS', 'Azure', 'Google Cloud', 'On-premises DC', 'Developer machines'];
+const capabilities = ['Discover', 'Monitor', 'Enforce'];
+const ratings = {
+  yes: ['✓', 'Supported'],
+  via: ['+', 'Requires integration'],
+  preview: ['P', 'Preview'],
+  no: ['–', 'Outside this route'],
+  unknown: ['?', 'Unverified'],
+} as const;
+const sources = {
+  ms: ['Connected platforms','https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms'],
+  logs: ['Activity collection','https://learn.microsoft.com/en-us/microsoft-agent-365/admin/third-party-agent-observability'],
+  foundry: ['Foundry sync','https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/agent-365-integration'],
+  collect: ['Foundry activity','https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/configure-agent-365-data-collection'],
+  rules: ['Foundry guardrails','https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview'],
+  local: ['Local agent controls','https://learn.microsoft.com/en-us/microsoft-agent-365/admin/agent-local'],
+  sdk: ['Agent 365 SDK','https://learn.microsoft.com/en-us/microsoft-agent-365/developer/agent-365-sdk'],
+  entra: ['Entra access rules','https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-autonomous-agents'],
+  fleet: ['AWS fleet discovery','https://aws.amazon.com/about-aws/whats-new/2026/12/aws-agent-registry-fleet-view-governance/'],
+  aws: ['Agent Registry','https://aws.amazon.com/bedrock/agentcore/faqs/'],
+  export: ['AgentCore Observability','https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability-get-started.html'],
+  policy: ['AgentCore Policy','https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy-getting-started.html'],
+  g: ['Agent Registry','https://docs.cloud.google.com/agent-registry/overview'],
+  gateway: ['Agent Gateway','https://docs.cloud.google.com/gemini/platform/govern/gateways/agent-gateway-overview'],
+  logging: ['Gateway logs','https://docs.cloud.google.com/gemini/platform/govern/gateways/monitor-agent-gateway'],
+  cross: ['Cross-cloud limits','https://docs.cloud.google.com/gemini/platform/govern/gateways/cross-cloud/overview'],
+  labels: ['Registration labels','https://docs.cloud.google.com/gemini/platform/govern/gateways/cross-cloud/deploy-agents'],
+  cluster: ['Cluster traces','https://docs.cloud.google.com/gemini/platform/govern/gateways/cross-cloud/observability'],
+  ibm: ['IBM platform connectors','https://www.ibm.com/new/announcements/new-in-ibm-watsonx-orchestrate-expanded-third-party-agent-management-and-agent-identities'],
+  runs: ['Trace Inspector','https://www.ibm.com/new/announcements/new-in-ibm-watsonx-orchestrate-cross-platform-agent-discovery-custom-evaluation-and-agentops-agent-goes-ga'],
+  ibmlocal: ['Deployment limits','https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=overview-controls'],
+  analytics: ['Agent analytics','https://www.ibm.com/docs/en/watsonx/watson-orchestrate/base?topic=monitoring-agents'],
+  sn: ['Discovery connectors','https://www.servicenow.com/community/si-control-tower-articles/super-intelligence-control-tower-ai-asset-inventory-and/ta-p/3630012'],
+  traces: ['Cloud traces','https://www.servicenow.com/docs/r/zurich/intelligent-experiences/aict-configuring-trace-connections.html'],
+  snapi: ['External traces','https://www.servicenow.com/docs/r/intelligent-experiences/mon-ai-monitor-external-ai-system.html'],
+  tools: ['Gateway access rules','https://www.servicenow.com/community/si-control-tower-articles/client-based-access-control-in-ai-gateway-v4-0/ta-p/3617736'],
+  arc: ['Arc device records','https://www.servicenow.com/docs/r/zurich/intelligent-experiences/aict-discovering-ai-assets.html'],
+} as const;
+type Rating = keyof typeof ratings;
+type Cell = {status:[Rating,Rating,Rating]; note:string; refs:(keyof typeof sources)[]};
+const external: Cell = {
+  status:['no','via','via'],
+  note:'AWS accepts published records for external agents. It does not scan this environment through registration. Export telemetry to AgentCore and route tool calls through its gateway for policy checks.',
+  refs:['aws','export','policy'],
+};
+function cluster(platform:string):Cell {
+  return {status:['preview','preview','preview'],note:'Limited preview for '+platform+'. Install the cross-cloud gateway and label workloads for automatic registration. The gateway logs and enforces policy on traffic it handles. Unlabelled deployments can be missed.',refs:['cross','labels','cluster']};
+}
+function imported(platform:string):Cell {
+  return {status:['via','via','via'],note:'Connect '+platform+' to scan and import agents. Trace Inspector covers runs in Orchestrate. IBM gateway rules apply to mediated calls. Check direct calls in the source cloud separately.',refs:['ibm','runs']};
+}
+function tower(platform:string):Cell {
+  return {status:['via','via','via'],note:'Configure discovery for '+platform+' and a separate trace connection. Blocking requires routing supported MCP tool calls through ServiceNow AI Gateway. Inventory alone cannot block a call.',refs:['sn','traces','tools']};
+}
+function devices(ref:keyof typeof sources):Cell {
+  return {status:['unknown','unknown','unknown'],note:'I could not verify a built-in device control for finding, tracking or blocking locally installed assistants in this stack. Calls sent to a cloud service may still appear in its logs.',refs:[ref]};
+}
+const stacks: {name:string;product:string;cells:Cell[]}[] = [
+  {name:'Microsoft',product:'Agent 365 + security tools',cells:[
+    {status:['preview','preview','preview'],note:'The Bedrock connector covers supported Classic and AgentCore agents. Activity collection requires stored credentials and AWS logging. Network enforcement needs the private-preview Global Secure Access connector.',refs:['ms','logs']},
+    {status:['yes','yes','yes'],note:'Published Foundry agents sync to the registry. Enable activity collection for supported agents. Foundry guardrails can block unsafe content. Tool-call inspection is a separate preview feature.',refs:['foundry','collect','rules']},
+    {status:['preview','preview','no'],note:'Preview connectors discover Gemini Enterprise and Vertex AI Agent Engine agents. Enable Google logs and traces for activity. Agent 365 cannot apply runtime policy through these connectors. Enforce access in Google Cloud or the target service.',refs:['ms','logs']},
+    {status:['no','via','via'],note:'The SDK does not scan your data centre. Integrate known agents, send OpenTelemetry traces and use Entra Conditional Access for protected resources. Other destinations need their own checks.',refs:['sdk','entra']},
+    {status:['via','via','via'],note:'Defender for Endpoint identifies supported apps and usage on enrolled Windows and macOS devices. Intune blocking applies to supported Windows apps. This does not cover every local script or model.',refs:['local']},
+  ]},
+  {name:'AWS',product:'Agent Registry + AgentCore',cells:[
+    {status:['yes','yes','yes'],note:'Agent Registry discovers supported AgentCore workloads. Enable observability for runs and configure AgentCore Policy for gateway tool calls. Unregistered agent detection on EKS is in preview.',refs:['fleet','export','policy']},
+    external,external,external,devices('aws'),
+  ]},
+  {name:'Google Cloud',product:'Agent Registry + Gateway',cells:[
+    cluster('Amazon EKS'),cluster('Azure Kubernetes Service (AKS)'),
+    {status:['yes','yes','yes'],note:'Enable Agent Registry in the relevant projects for supported workloads. Agent Gateway can log calls and apply access rules on routed traffic. Check project boundaries and direct routes.',refs:['g','logging','gateway']},
+    cluster('on-premises OpenShift and other conformant Kubernetes clusters'),devices('g'),
+  ]},
+  {name:'IBM',product:'watsonx Orchestrate',cells:[
+    imported('Amazon AgentCore'),imported('Microsoft Foundry'),imported('Google Gemini Enterprise Agent Platform'),
+    {status:['unknown','unknown','unknown'],note:'Verify the exact on-premises edition. IBM lists limitations for legacy agent analytics and controls. Cloud connector support alone does not establish equivalent coverage of private agents.',refs:['analytics','ibmlocal']},
+    devices('ibm'),
+  ]},
+  {name:'ServiceNow',product:'Control Tower + AI Gateway',cells:[
+    tower('Amazon Bedrock and AgentCore'),tower('Azure AI Foundry'),tower('Gemini Enterprise Agent Platform'),
+    {status:['no','via','via'],note:'Manually recording a private agent does not discover it. Send traces through the API and route supported MCP tool calls through AI Gateway for restrictions.',refs:['arc','snapi','tools']},
+    {status:['via','via','via'],note:'Arc only here. The fleet inventory tracks Arc installations and reporting status, and admins can block Arc on individual devices. This does not establish the same controls for other coding assistants.',refs:['arc']},
+  ]},
 ];
 ---
-<table class="fit" aria-label="Multicloud and hybrid AI governance options">
-  <thead>
-    <tr><th scope="col">Stack</th><th scope="col">Multicloud</th><th scope="col">Hybrid</th></tr>
-  </thead>
-  <tbody>
-    {stacks.map(({vendor, product, cells}) => (
+<section class="reach" aria-label="Agent governance by environment">
+  <div class="key">
+    {Object.entries(ratings).map(([key,[icon,label]])=><span><b data-grade={key}>{icon}</b>{label}</span>)}
+  </div>
+  <p class="hint">Select a cell for its scope, limitations and sources.</p>
+  <table aria-label="Discover, monitor and enforce by platform">
+    <thead><tr><th scope="col">Stack</th>{environments.map((env,i)=><th scope="col">
+      <span class="full">{env}</span><span class="short">{['AWS','Azure','Google Cloud','On-prem DC','Dev PCs'][i]}</span>
+      <div class="letters" aria-hidden="true"><span>D</span><span>M</span><span>E</span></div>
+    </th>)}</tr></thead>
+    <tbody>{stacks.map(({name,product,cells},i)=>
       <tr>
-        <th scope="row">{vendor}<span>{product}</span></th>
-        {cells.map(([status, detail, url]) => (
-          <td><a href={url}><strong data-fit={status}>{status}</strong>{detail}</a></td>
-        ))}
+        <th scope="row">{name}<small>{product}</small></th>
+        {cells.map(({status},j)=>
+          <td><a href={'#scope-'+i+'-'+j} aria-label={name+' on '+environments[j]+'. '+status.map((s,n)=>capabilities[n]+': '+ratings[s][1]).join('. ')}>
+            {status.map((s,n)=><b data-grade={s} aria-hidden="true"><i>{capabilities[n][0]}</i>{ratings[s][0]}</b>)}
+          </a>{i===4 && j===4 && <small class="arc">Arc only</small>}</td>
+        )}
       </tr>
+    )}</tbody>
+  </table>
+  <div class="notes" aria-live="polite">
+    {stacks.map(({name,cells},i)=>cells.map(({status,note,refs},j)=>
+      <div class="scope" id={'scope-'+i+'-'+j}>
+        <strong>{name} · {environments[j]}</strong>
+        <div class="grades">{status.map((s,n)=><span><b data-grade={s}>{ratings[s][0]}</b>{capabilities[n]}</span>)}</div>
+        <p>{note}</p>
+        <div class="refs">{refs.map(ref=><a href={sources[ref][1]}>{sources[ref][0]}</a>)}</div>
+      </div>
     ))}
-  </tbody>
-</table>
+  </div>
+</section>
 <style>
-  table.fit {width:100%;table-layout:fixed;margin:1.25rem 0;font:500 1rem/1.35 'Red Hat Text',sans-serif}
-  .fit th,.fit td {padding:.85rem .65rem;vertical-align:top;text-align:left;border-bottom:1px solid var(--line)}
-  .fit th {font-weight:700}
-  .fit th:first-child {width:25%}
-  .fit thead {background:var(--panel)}
-  .fit span {display:block;font-size:.92em;color:var(--muted);font-weight:500;margin-top:.32rem}
-  .fit a {display:block;color:inherit;text-decoration:none}
-  .fit a:hover,.fit a:focus-visible {text-decoration:underline;text-underline-offset:.16em}
-  .fit strong {display:table;margin-bottom:.35rem;padding:.13em .45em;border-radius:.3em;font-size:.88em;background:#fff0cc;color:#794600}
-  .fit [data-fit="Connect"] {background:#d7f5e9;color:#075b46}
-  .fit [data-fit="Integrate"] {background:#e0edff;color:#174985}
-  @media(max-width:600px) {
-    table.fit {font-size:clamp(.81rem,3.55vw,.92rem)}
-    .fit th,.fit td {padding:.65rem .32rem;overflow-wrap:anywhere}
-    .fit th:first-child {width:29%}
-    .fit strong {padding:.15em .3em}
+  .reach {margin:1.5rem 0;font:500 1rem/1.45 'Red Hat Text',sans-serif;color:var(--text)}
+  @media(min-width:900px){.reach {width:min(94vw,1060px);position:relative;left:50%;transform:translateX(-50%)}}
+  .reach table {width:100%;table-layout:fixed;border-collapse:collapse;margin:0;font:inherit}
+  .reach th,.reach td {padding:.5rem .2rem;text-align:center;vertical-align:middle;border-bottom:1px solid var(--line)}
+  .reach th {font-size:.93rem;font-weight:700}
+  .reach thead {background:var(--panel)}
+  .reach th:first-child {text-align:left;padding-left:.6rem;width:18%}
+  small {display:block;font-size:.8rem;font-weight:500;color:var(--muted)}
+  .key,.grades,.refs {display:flex;gap:.55rem 1rem;flex-wrap:wrap;font-size:.9rem}
+  .key span,.grades span {display:flex;align-items:center;gap:.32rem}
+  .reach .hint {margin:.75rem 0;font-size:.9rem;color:var(--muted)}
+  .letters,.reach td a {display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:2px;padding:.35rem .18rem;text-decoration:none;border-radius:.35rem}
+  .letters {font-size:.8rem;color:var(--muted);padding-bottom:0}
+  .reach td a:hover,.reach td a:focus-visible,.reach td a[aria-current] {outline:2px solid var(--accent);background:var(--tint);outline-offset:-1px}
+  .reach b {display:inline-flex;align-items:center;justify-content:center;min-width:1.45rem;min-height:1.45rem;font:bold .9rem/1 Arial,sans-serif;border-radius:5px}
+  td b {width:min(100%,2.3rem);height:1.95rem}
+  [data-grade=yes]{background:#d2f5e5;color:#07573b}
+  [data-grade=via]{background:#dfebff;color:#15468c}
+  [data-grade=preview]{background:#fff0c9;color:#754000}
+  [data-grade=no]{background:#ffdfdd;color:#922e30}
+  [data-grade=unknown]{background:#e7e9ee;color:#434c5b}
+  .arc{font-size:.7rem;line-height:1.05}
+  .short,.reach i {display:none}
+  .notes {background:var(--panel);border-left:3px solid var(--accent);margin-top:1rem}
+  .scope {padding:1rem;scroll-margin-top:4rem}
+  .scope[hidden]{display:none}
+  .scope strong {font-size:1.05rem}
+  .grades {margin-top:.45rem}
+  .reach .scope p {margin:.55rem 0;max-width:none;font-size:.98rem;line-height:1.45}
+  .refs a {color:var(--accent);text-decoration:underline;text-underline-offset:.16em}
+  @media(max-width:740px){
+    .reach th,.reach td {padding:.3rem .13rem}
+    .reach th {font-size:clamp(.72rem,2.9vw,.9rem);line-height:1.25;overflow-wrap:anywhere}
+    .reach th:first-child {width:24%;padding-left:.25rem}
+    small {font-size:.92em;margin-top:.35rem}
+    .letters {display:none}
+    .reach td a {grid-template-columns:1fr;padding:.28rem .12rem;gap:3px}
+    .reach td b {width:min(100%,3.6rem);height:1.45rem;font-size:.85rem;gap:.32rem}
+    .reach i {display:inline;font:600 .68rem Arial,sans-serif}
+    .key,.grades,.refs {font-size:.8rem;gap:.4rem .65rem}
+    .key,.hint {padding-inline:.35rem}
+    .scope {padding:.75rem}
   }
+  @media(max-width:550px){.full{display:none}.short{display:inline}}
 </style>
+<script>
+  for (const section of document.querySelectorAll<HTMLElement>('.reach')) {
+    const links = section.querySelectorAll<HTMLAnchorElement>('td a');
+    const notes = section.querySelectorAll<HTMLElement>('.scope');
+    function select(link: HTMLAnchorElement) {
+      for (const item of links) item.removeAttribute('aria-current');
+      link.setAttribute('aria-current','true');
+      for (const note of notes) note.hidden = note.id !== link.hash.slice(1);
+    }
+    for (const link of links) {
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        select(link);
+        if (event.detail > 0) {
+          const note = section.querySelector<HTMLElement>('.scope:not([hidden])')!;
+          note.scrollIntoView({block:'nearest',behavior:'instant'});
+        }
+      });
+    }
+    select(Array.from(links).find(link=>link.hash===location.hash) || links[2]);
+  }
+</script>

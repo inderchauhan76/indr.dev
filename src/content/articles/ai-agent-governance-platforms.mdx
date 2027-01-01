@@ -76,13 +76,15 @@ Start with the environments you run. Choose one inventory that owners will maint
 <span id="can-one-platform-monitor-the-others"></span>
 ## Which stacks support hybrid and multicloud governance?
 
-**Multicloud** means two or more public clouds. **Hybrid** combines public cloud with your own infrastructure, such as an on-premises OpenShift cluster.
+Read across a row to see where one stack can govern AI agents. Read down a column to compare options for an environment. On-premises DC means your own data centre. Developer machines are laptops and desktops running local assistants.
 
-**Connect** uses a supported connector. **Integrate** needs code, registration or a data feed. **Preview** features may have access restrictions. Each cell links to the vendor documentation.
+**D · Discover** agents without someone entering each record. **M · Monitor** usage or activity. **E · Enforce** a rule, such as denying a tool call or blocking an app.
 
 <HybridMatrix />
 
-**How to choose.** For a shared agent inventory, start with IBM or Microsoft. For monitoring across clouds, consider ServiceNow. If you already use AWS, test whether your teams can register external agents and send traces. For policy enforcement across Kubernetes clusters, check eligibility for Google&#8217;s limited preview.
+**What the gaps mean.** A dash means the integration shown does not provide that control. A question mark means I could not verify coverage. A tick applies to supported workloads after setup. Gateway rules only cover calls that pass through the gateway.
+
+**For AWS, Azure and an on-premises OpenShift cluster**, compare IBM and ServiceNow for cloud visibility. Google’s limited preview can apply gateway policies across EKS, AKS and OpenShift. For developer laptops, test Defender and Intune against the actual apps and operating systems your teams use.
 
 **Can Agent 365 govern Gemini?** It can discover supported Gemini Enterprise agents and [collect activity](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/third-party-agent-observability). The connector [cannot enforce runtime policies on Google agents](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms). Keep access checks in Google Cloud or the service the agent calls.
 
