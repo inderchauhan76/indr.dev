@@ -3,13 +3,14 @@ title: "Enterprise AI governance tools compared – which stack fits your organi
 description: "Compare Microsoft, AWS, Google Cloud, IBM, ServiceNow and open-source tools for governing AI agents and models across clouds, data centres and laptops."
 summary: "When AI agents and large language models (LLMs) run across clouds, private data centres and developers’ laptops, who can see them all? Choosing a governance stack means knowing what each tool can discover, which actions it can stop and where your organisation is still exposed."
 date: 2026-12-29
-updated: 2026-12-31
+updated: 2027-01-02
 category: "Enterprise Architecture"
 tags: ["AI Governance", "AgentCore", "Agent 365", "Multi-cloud", "Open source"]
 cover: "/images/pip-cloud-detective.svg"
 draft: false
 ---
 
+import HybridMatrix from '../../components/HybridMatrix.astro';
 import GovernanceMatrix from '../../components/GovernanceMatrix.astro';
 import GovernanceTree from '../../components/GovernanceTree.astro';
 import AgentSequence from '../../components/AgentSequence.astro';
@@ -20,7 +21,7 @@ import Term from '../../components/Term.astro';
 
 A model generates a response. An agent can act on it. If three agents use the same model, only one might need permission to change a production system. A list of models alone won’t tell you which one has that access.
 
-[Compare stacks](#enterprise-governance-capability-matrix) · [Decision tree](#which-ai-governance-stack-fits-your-organisation) · [Cross-platform monitoring](#can-one-platform-monitor-the-others) · [Open source](#can-open-source-tools-cover-the-same-capabilities) · [Microsoft example](#how-would-this-work-with-microsoft)
+[Compare stacks](#enterprise-governance-capability-matrix) · [Decision tree](#which-ai-governance-stack-fits-your-organisation) · [Hybrid and multicloud](#which-stacks-support-hybrid-and-multicloud-governance) · [Open source](#can-open-source-tools-cover-the-same-capabilities) · [Microsoft example](#how-would-this-work-with-microsoft)
 
 <PlatformTable
   heading="Governance requirements and practical checks"
@@ -72,24 +73,18 @@ Start with the environments you run. Choose one inventory that owners will maint
 
 <GovernanceTree />
 
-## Can one platform monitor the others?
+<span id="can-one-platform-monitor-the-others"></span>
+## Which stacks support hybrid and multicloud governance?
 
-**Can Microsoft govern Gemini?** Agent 365 can discover supported Gemini Enterprise agents and collect activity when configured. A direct call to the Gemini model API may leave no Gemini Enterprise agent record. Microsoft’s connector currently provides no runtime policy enforcement for Google agents.
+**Multicloud** means two or more public clouds. **Hybrid** combines public cloud with your own infrastructure, such as an on-premises OpenShift cluster.
 
-<PlatformTable
-  heading="Cross-platform monitoring and its limits"
-  columns={['Monitoring stack','What becomes visible','What still needs attention']}
-  rows={[
-    [{label:'Agent 365 → Google',url:'https://learn.microsoft.com/en-us/microsoft-agent-365/admin/third-party-agent-observability'},'Preview. Gemini Enterprise needs usage logs and traces linked to BigQuery. Vertex AI Agent Engine uses a separate connector and exported traces.','Gemini activity can take 15 minutes or more to appear. Enforce access in Google Cloud or the target service.'],
-    [{label:'Agent 365 → AWS',url:'https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms-amazon-bedrock'},'Preview. Discovery supports federation. Activity collection needs stored credentials and either Classic traces or AgentCore logs with CloudWatch Transaction Search.','Bedrock network controls are in private preview. Keep tool rules in AWS. Agent 365 cannot suspend or resume Bedrock agents.'],
-    [{label:'AWS → external agents',url:'https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/observability-get-started.html'},'AgentCore Observability can receive telemetry from agents hosted outside AgentCore when teams configure the export.','Agents that send no data can be invisible. An exported trace grants no control over its host.'],
-    [{label:'Google → external clusters',url:'https://docs.cloud.google.com/gemini/platform/govern/gateways/cross-cloud/observability'},'Limited preview. Agent Gateway can report traffic, policy decisions and traces from connected clusters such as EKS, AKS and on-premises OpenShift.','Check routes that bypass the gateway. This does not scan every laptop or hosted AI service.'],
-    [{label:'IBM → other platforms',url:'https://www.ibm.com/new/announcements/new-in-ibm-watsonx-orchestrate-expanded-third-party-agent-management-and-agent-identities'},'Orchestrate can discover and import agents from AgentCore, Microsoft Foundry and Google’s agent platform. Inspect runs handled through IBM.','Verify whether direct calls made outside Orchestrate appear in your logs or encounter its policies.'],
-    [{label:'ServiceNow → cloud traces',url:'https://www.servicenow.com/docs/r/zurich/intelligent-experiences/aict-configuring-trace-connections.html'},'Trace connections collect supported activity from AWS, Google Cloud and Azure.','Collecting traces does not put AI Gateway in the request path. Configure enforcement separately.'],
-  ]}
-/>
+**Connect** uses a supported connector. **Integrate** needs code, registration or a data feed. **Preview** features may have access restrictions. Each cell links to the vendor documentation.
 
-The practical limit is different for each connection. Ask the vendor to show the same agent in the inventory, its last tool call and the policy that would deny that call. Those are three separate tests.
+<HybridMatrix />
+
+**How to choose.** For a shared agent inventory, start with IBM or Microsoft. For monitoring across clouds, consider ServiceNow. If you already use AWS, test whether your teams can register external agents and send traces. For policy enforcement across Kubernetes clusters, check eligibility for Google&#8217;s limited preview.
+
+**Can Agent 365 govern Gemini?** It can discover supported Gemini Enterprise agents and [collect activity](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/third-party-agent-observability). The connector [cannot enforce runtime policies on Google agents](https://learn.microsoft.com/en-us/microsoft-agent-365/admin/connected-platforms). Keep access checks in Google Cloud or the service the agent calls.
 
 ## Can open-source tools cover the same capabilities?
 
