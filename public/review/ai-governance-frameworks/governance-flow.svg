@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 602" role="img" aria-labelledby="title desc">
+<title id="title">How these frameworks work together</title><desc id="desc">Legal requirements inform governance and risk assessment. Security, application and privacy controls converge on engineering and assurance. Financial governance spans the lifecycle.</desc>
+<style>text{font:600 20px Arial,sans-serif;fill:#153d35;text-anchor:middle}.node{fill:#e2f1ed;stroke:#368272;stroke-width:2}.link{fill:none;stroke:#368272;stroke-width:3}.band{fill:#164e47} .light{fill:white} @media(prefers-reduced-motion:no-preference){.node{animation:trace .86s ease-in-out var(--delay) both}@keyframes trace{0%,100%{fill:#e2f1ed}45%{fill:#f3d589;stroke:#956825}}}</style>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#368272"/></marker></defs>
+<path class="link" d="M390 58v28" marker-end="url(#arrow)"/>
+<path class="link" d="M390 134v28" marker-end="url(#arrow)"/>
+<path class="link" d="M390 226v25 M132 251h516"/>
+<path class="link" d="M132 251v26" marker-end="url(#arrow)"/>
+<path class="link" d="M132 350v26"/>
+<path class="link" d="M390 251v26" marker-end="url(#arrow)"/>
+<path class="link" d="M390 350v26"/>
+<path class="link" d="M648 251v26" marker-end="url(#arrow)"/>
+<path class="link" d="M648 350v26"/>
+<path class="link" d="M132 376h516"/>
+<path class="link" d="M390 376v28" marker-end="url(#arrow)"/>
+<rect class="node" style="--delay:0s" x="115" y="8" width="550" height="50" rx="12"/>
+<text class="" x="390.0" y="40.0">Legal and regulatory requirements</text>
+<rect class="node" style="--delay:0.75s" x="115" y="86" width="550" height="48" rx="12"/>
+<text class="" x="390.0" y="117.0">ISO/IEC 42001 · Enterprise AI governance</text>
+<rect class="node" style="--delay:1.5s" x="100" y="162" width="580" height="64" rx="12"/>
+<text class="" x="390.0" y="189.0">NIST AI RMF · Risk management</text>
+<text class="" x="390.0" y="213.0">ISO/IEC 42005 · Impact assessment</text>
+<rect class="node" style="--delay:2.3s" x="12" y="277" width="240" height="73" rx="12"/>
+<text class="" x="132.0" y="308.5">CSA AICM</text>
+<text class="" x="132.0" y="332.5">Security controls</text>
+<rect class="node" style="--delay:2.3s" x="270" y="277" width="240" height="73" rx="12"/>
+<text class="" x="390.0" y="308.5">OWASP</text>
+<text class="" x="390.0" y="332.5">Application security</text>
+<rect class="node" style="--delay:2.3s" x="528" y="277" width="240" height="73" rx="12"/>
+<text class="" x="648.0" y="308.5">Privacy and</text>
+<text class="" x="648.0" y="332.5">data governance</text>
+<rect class="node" style="--delay:3.2s" x="50" y="404" width="680" height="64" rx="12"/>
+<text class="" x="390.0" y="443.0">Secure AI engineering, monitoring and assurance</text>
+<rect class="band" style="--delay:0s" x="12" y="499" width="756" height="85" rx="12"/>
+<text class="light" x="390.0" y="536.5">Across the lifecycle</text>
+<text class="light" x="390.0" y="560.5">FinOps financial governance · Privacy · Security · Monitoring</text>
+</svg>
